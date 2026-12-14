@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.0 · 14 December 2026
+
+- Published the CMS source on GitHub, preserving the initial README commit.
+- Added the browser-only résumé builder, job circular matching, evidence review and DOCX, text, XeLaTeX and print exports.
+- Expanded the directory and separated thesis proposals from conference papers and manuscripts.
+- Added build checks and export tests. Native deployment integration and owner activation remain pending.
+
 ## 0.2.0 · 14 December 2026
 
 - Rebuilt the homepage, research archive, project filters, open dataset page and biography.

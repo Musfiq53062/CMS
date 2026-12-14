@@ -17,7 +17,7 @@ export function mount(items,profile,shell){
  <form id="builderForm"><label>Target role<input id="role" maxlength="90" placeholder="Machine Learning Intern"></label>
  <label>Job circular<textarea id="job" required maxlength="60000" rows="8" placeholder="Paste the requirements and responsibilities here…"></textarea></label>
  <div class="fileline"><button class="secondary" type="button" id="sample">Try example</button><label class="btn secondary">Import TXT<input class="sr" type="file" id="import" accept=".txt,.md,text/plain"></label></div>
- <details><summary>Contact details for this export</summary><label>Email<input autocomplete="off" id="email" type="email" maxlength="120"></label><label>Phone<input autocomplete="off" id="phone" type="tel" maxlength="28" pattern="[0-9 +()\\-]+"></label></details>
+ <details><summary>Contact details for this export</summary><label>Email<input autocomplete="off" id="email" type="email" maxlength="120"></label><label>Phone<input autocomplete="off" id="phone" type="tel" maxlength="28" pattern="[0-9 +\\(\\)\\-]+"></label></details>
  <button id="generate">Match experience →</button></form>
  <div id="audit" aria-live="polite"></div><div id="choices"></div></div>
  <div class="preview"><div class="row"><strong>Résumé preview</strong><span>Single column · A4</span></div>
@@ -29,7 +29,7 @@ export function mount(items,profile,shell){
  const meta=document.createElement('meta');meta.name='robots';meta.content='noindex';document.head.append(meta)
  let rows=[],result,selected
  const clear=()=>{$('exports').hidden=true;$('choices').replaceChildren();$('audit').textContent='';$('paper').textContent='Select Match experience to refresh your résumé.';rows=[];result=null}
- $('job').oninput=clear
+ $('job').oninput=()=>{clear();$('audit').removeAttribute('data-contact')}
  $('sample').onclick=()=>{clear();$('role').value='Machine Learning Research Intern';$('job').value=sample}
  $('import').onchange=async ev=>{
   const file=ev.target.files[0];if(!file)return
@@ -48,7 +48,8 @@ export function mount(items,profile,shell){
   if($('exports').hidden){$('paper').textContent=valid?'No supported matches. Check the job title and requirements.':'Check the contact fields.';rows=[];return}
   rows=resume(result,picked,{email:$('email').value.trim(),phone:$('phone').value.trim()},$('role').value.trim())
   $('paper').replaceChildren(...rows.map(({style,text})=>{const el=node('div',text);el.className='cv-'+style;return el}))
-  if(!$('email').value)$('paper').prepend(node('div',''))
+  if(!$('email').value)$('audit').setAttribute('data-contact','Add a contact email before submitting.')
+  else $('audit').removeAttribute('data-contact')
  }
  for(const id of ['email','phone','role'])$(id).oninput=render
  $('builderForm').onsubmit=ev=>{

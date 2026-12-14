@@ -6,7 +6,7 @@ The Vercel project cms-musfiq53062 was deployed directly. The Supabase project i
 
 ## Git integration
 
-The GitHub connection must have write access to Musfiq53062/cms. The archive includes a Git bundle. To preserve history, use git clone cms.bundle cms, then remove the local origin and add the verified GitHub repository as origin. Inspect any remote commits before pushing main. Never force-push over existing work.
+Source is maintained on [Musfiq53062/CMS](https://github.com/Musfiq53062/CMS). The GitHub connector can push to main. Vercel requires a separate GitHub login connection for native integration. Connect the repository owner from Vercel account settings before enabling native deployments.
 
 In the existing Vercel project's Settings → Git, connect the repository, set main as production and enable preview deployments for pull requests. Use the repository root, Other framework, npm run build and dist. For untrusted previews use a separate seeded Supabase project and never sign in with the production owner account. Keep fork approval enabled. The included Actions workflow checks builds with fixture values. Require a green check before merging. No workflow runs SQL.
 
@@ -27,8 +27,13 @@ Suggested topics — portfolio, cms, supabase, vercel, javascript, postgresql, r
 
 The public homepage, admin login, sandbox, PDF and XML sitemap returned 200. Chromium rendered the production homepage at 390, 768 and 1440 pixels without horizontal overflow. Both narrow layouts opened their navigation. The two public lists, first detail pages and direct reloads worked. The nested admin route showed a password form. The demo completed create, read, edit, unpublish and delete for both content types. PDF downloads matched the uploaded bytes.
 
-The SQL test ran in a rolled-back transaction with privileged writes, anonymous reads and an authenticated role without an owner identity. It verified draft hiding, published visibility, lack of anonymous insert privileges and prevention of non-owner deletion. The updated site has five public research entries and eleven public project records including one dataset. An earlier conference entry with inconsistent author details is retained as a private draft in production. The profile update policy also rejected non-owner writes. This did not exercise an owner JWT.
+The SQL test ran in a rolled-back transaction with privileged writes, anonymous reads and an authenticated role without an owner identity. It verified draft hiding, published visibility, lack of anonymous insert privileges and prevention of non-owner deletion. The updated site has three conference papers, two manuscripts, three proposals, 25 project records and one dataset. An earlier conference entry with inconsistent author details is retained as a private draft in production. The profile update policy also rejected non-owner writes. This did not exercise an owner JWT.
 
 To repeat the public tests, install playwright-core and @sparticuz/chromium in a disposable Linux checkout with Node 24, NSS and browser fonts. Run node docs/smoke.mjs from a temporary working directory with the script available. The script writes JPEG screenshots to its current directory.
 
 After owner onboarding, test creating a draft in each editor, uploading an image and a PDF, publishing, inspecting from an anonymous session, changing and unpublishing, confirming the attachment is hidden and deleting the test record. Verify storage cleanup. These production checks are outstanding.
+
+
+## Résumé verification
+
+Run `npm test` on Node 24. The test cases cover keyword boundaries, unsupported skills, private drafts and export escaping. For live checks, use the browser test dependencies described above and run `node docs/check-builder.mjs` in a disposable checkout. The script writes test files into the working directory. Review the PDF with a text extractor and open the Word file. Never commit applicant contact data, private drafts or job circulars. Keep curated tags in src/builder/match.js synchronized if repurposing an entry ID.

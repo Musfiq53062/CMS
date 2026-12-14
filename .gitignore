@@ -3,3 +3,10 @@
 .vercel/
 dist/
 node_modules/
+*.bundle
+*.zip
+*.docx
+*.jpg
+/sample.pdf
+/cv.tex
+/cv.txt

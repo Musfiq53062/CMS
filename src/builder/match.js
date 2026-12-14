@@ -61,12 +61,13 @@ export function analyze(job,items,profile){
   const known=terms([x.title,x.label,x.body,tags[x.id],x.kind==='publications'?'Research':''].join(' '))
   const direct=requested.filter(t=>known.includes(t))
   const near=requested.filter(t=>!direct.includes(t)&&related[t]?.some(v=>known.includes(v)))
-  const score=direct.length*5+near.length
+  const genericOnly=direct.length===1 && direct[0]==='Research' && requested.length>1
+  const score=genericOnly && !near.length?0:direct.length*5+near.length
   return {...x,known,direct,near,score}
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)
  const verified=terms(profile.skills||'')
  const match=requested.filter(t=>verified.includes(t)||candidates.some(c=>c.direct.includes(t)))
- return {requested,candidates,match,gaps:requested.filter(t=>!match.includes(t))}
+ return {requested,candidates,verified,match,gaps:requested.filter(t=>!match.includes(t))}
 }
 const clean=s=>String(s).split(/\r?\n/).filter(x=>!/research\s*gate/i.test(x)).join(' ').replace(/\s+/g,' ').trim()
 export function resume(result,selected,contact,role){
@@ -79,7 +80,7 @@ export function resume(result,selected,contact,role){
  add('section','Education')
  add('title','American International University–Bangladesh')
  add('body','BSc in Computer Science and Engineering | Expected 2027 | CGPA 3.93/4.00')
- const skills=result.match.filter(t=>!['Research','Teaching','Power systems'].includes(t))
+ const skills=result.match.filter(t=>!['Research','Teaching','Power systems'].includes(t)&&(result.verified.includes(t)||selected.some(c=>c.direct.includes(t))))
  if(skills.length){add('section','Relevant skills');add('body',skills.join(', '))}
  const groups={projects:'Selected projects',publications:'Research',teaching:'Teaching experience'}
  const order=[...new Set(selected.map(x=>x.kind))]
@@ -89,7 +90,7 @@ export function resume(result,selected,contact,role){
    add('title',x.title)
    if(kind==='publications'){
     const status=x.body.split('\n').find(s=>/author.*paper/i.test(s))
-    add('body',x.label+(status?' | '+status:''))
+    add('body',x.label+(status?' | '+status:x.body.startsWith('Second author')?' | Second author':''))
    }else if(x.id.endsWith('ae2513')){
     add('body','Co-created a dataset of 2,428 records and 45 variables using Python and PyMuPDF to extract and validate daily power reports. Mendeley Data, DOI 10.17632/yp5y4thtfm.1.')
    }else add('body',x.body.split('\n')[0])
