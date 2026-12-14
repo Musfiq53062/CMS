@@ -1,0 +1,37 @@
+insert into public.folio_items(id,kind,label,title,body,link,published,created_at) values
+('f309ba41-512a-4f73-baa4-9ceeebae2511','publications','i-COSTE · 2026','Explainable Machine Learning for Regional Load-Shedding Severity Classification Using Supply-Side Constraints in Bangladesh','How do constraints on electricity supply affect the severity of outages across regions? I presented this first-author study at i-COSTE 2026 in Cox’s Bazar. The study uses interpretable machine learning to examine which supply-side variables influence severity classifications.','',true,'2026-11-03'),
+('f309ba41-512a-4f73-baa4-9ceeebae2513','projects','Open data · 2026','Bangladesh electricity dataset','I extended a public dataset using daily reports from the Bangladesh Power Development Board. The resulting 2,428 daily records cover electricity demand, generation, load shedding and supply constraints from November 2019 to August 2026. Available on Mendeley Data under CC BY 4.0.','https://data.mendeley.com/datasets/yp5y4thtfm/1',true,'2026-11-01'),
+('f309ba41-512a-4f73-baa4-9ceeebae2514','projects','C# · MySQL','Pharmacy management system','A desktop application for pharmacy operations. I separated the workflows for administrators, pharmacists and sellers and used MySQL for persistent records.','',true,'2026-01-01'),
+('f309ba41-512a-4f73-baa4-9ceeebae2515','projects','ESP8266 · Blynk','Smart plant monitoring','A connected plant monitoring project that uses an ESP8266 to send sensor readings to a Blynk dashboard.','',true,'2025-12-01')
+on conflict(id) do nothing;
+
+-- Apply only on a fresh installation.
+update public.folio_items set label='i-COSTE 2026 · Presented',link='https://github.com/Musfiq53062/Load-Shedding-Severity-Classification',body='I studied how supply-side constraints relate to the severity of load shedding across nine regions in Bangladesh. I used SHAP to examine which indicators contributed to each prediction.
+
+First author and presenter · Paper 5090 · Presented on 2 November 2026 in Cox’s Bazar.' where id='f309ba41-512a-4f73-baa4-9ceeebae2511';
+update public.folio_items set title='Extended Bangladesh Electricity Dataset: Daily Demand, Generation, Load Shedding, and Supply Constraints (2019–2026)',label='Mendeley Data · v1',body='Md. Musfiqur Rahman and Md. Ramim Islam · 29 September 2026 · CC BY 4.0
+
+I extended the original 2019–2024 data by extracting daily values from Bangladesh Power Development Board reports with Python, PyMuPDF and regular expressions. I aligned dates, checked regional totals and merged the new records with the historical series.
+
+The release contains 2,428 observations and 45 columns, from 21 November 2019 to 3 August 2026.
+
+DOI 10.17632/yp5y4thtfm.1
+Original data by Hossain, Nafs and Yeaser · 10.17632/x7r7wdb39k.1' where id='f309ba41-512a-4f73-baa4-9ceeebae2513';
+update public.folio_items set link='https://github.com/Musfiq53062/Pharmacy_Management_System_CSharp',body='I built a Windows Forms desktop application with separate workflows for administrators, pharmacists and sellers. The system uses MySQL to manage inventory, sales and billing.' where id='f309ba41-512a-4f73-baa4-9ceeebae2514';
+insert into public.folio_items(id,kind,label,title,body,link,published,created_at) values
+('b409ba41-512a-4f73-baa4-9ceeebae2520','publications','ICCIT 2026 · Accepted','Compact and Explainable Multi-Class Cyber-Attack Detection: A Comparative Evaluation of Ensemble and Deep Learning Models','We compared ensemble methods with deep learning models for multi-class cyber-attack detection, with an emphasis on compact models and interpretable predictions.
+
+Second author · Paper 1610 · Accepted for oral presentation.','',true,'2026-12-14 00:00:30+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2521','publications','ICCIT 2026 · Accepted','Binary Detection of National Load-Shedding Events in Bangladesh Using Subnational Electricity Demand–Supply Indicators','Can regional demand and supply indicators tell us whether a national load-shedding event occurred? We studied this as a binary classification task.
+
+Third author · Paper 2253 · Accepted for oral presentation.','',true,'2026-12-14 00:00:29+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2522','publications','Manuscript · In progress','Emotion-Enriched Hate Speech Detection in Bangla: A Multi-Task, Imbalance-Aware Framework with Transformer-Based Models','This work explores whether sharing information between emotion classification and hate speech detection improves recognition of underrepresented classes in Bangla text.','',true,'2026-12-14 00:00:28+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2523','publications','Manuscript · In progress','Quality-Aware Adaptive Image Correction for Robust and Efficient Object Detection Under Adverse Visual Conditions','I’m studying when correcting a degraded image helps an object detector and when the additional processing costs more time than it saves.','',true,'2026-12-14 00:00:27+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2524','projects','Computer vision · IRPC 2026','PawSight','Our team explored few-shot classification of canine eye conditions using prototypes built from ResNet-18 image embeddings. We presented our poster at AIUB’s Interdisciplinary Research Poster Competition after selection among 30 teams from 156 submissions.','',true,'2026-12-14 00:00:26+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2525','projects','Python · SHAP','Regional load-shedding classification','I compared models for three severity classes across nine regional series. A voting ensemble reached 92.24% accuracy and 0.7766 macro-F1 on a random split. These scores measure classification on the sampled data, without establishing performance on future years.','https://github.com/Musfiq53062/Load-Shedding-Severity-Classification',true,'2026-12-14 00:00:25+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2526','projects','C# · ASP.NET Core','User management with ASP.NET Core MVC','I built user management workflows with Entity Framework Core and SQL Server while studying the MVC pattern.','https://github.com/musfiqurrahmanse-hash/CMS',true,'2026-12-14 00:00:24+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2527','projects','Web · PHP','Library and student management','Two MVC coursework applications gave me practice with database operations, sessions, cookies, JSON and file uploads.','https://github.com/Musfiq53062/dotnet_lab',true,'2026-12-14 00:00:23+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2528','projects','Digital logic','Smart door lock','A digital logic project using bitwise authentication, comparators and flip-flops to check PIN input.','https://github.com/Musfiq53062/SmartDoorLockUsingBitwiseAuthentication',true,'2026-12-14 00:00:22+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2529','projects','Web · Team project','E-Store','A group web development project for an online store, built as part of our Web Technologies coursework.','https://github.com/BorobhaiRion/Webtech-Group-4',true,'2026-12-14 00:00:21+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2530','projects','MATLAB · Signals','Digital communication experiments','I modeled digital modulation and explored how noise changes the bit error rate across several modulation schemes.','https://github.com/Musfiq53062/WTechSpring_25-26',true,'2026-12-14 00:00:20+00'),
+('b409ba41-512a-4f73-baa4-9ceeebae2531','projects','Bangla NLP','Hate speech and emotion classification','I compared Naive Bayes, logistic regression and linear SVM baselines on two Bangla classification tasks.','',true,'2026-12-14 00:00:19+00') on conflict(id) do nothing;
