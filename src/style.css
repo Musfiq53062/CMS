@@ -111,3 +111,45 @@ section>h2{font-size:32px;margin-top:48px}
 #file{margin-top:25px}
 @media(max-width:940px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.intro,.bio{gap:4%}.highlights div{flex-direction:column;gap:2px}.intro h1{font-size:61px}.intro p{font-size:17px}nav{gap:15px}}
 @media(max-width:700px){.intro,.bio{display:flex;flex-direction:column;align-items:start;gap:32px;padding:35px 0}.intro h1{font-size:clamp(48px,13vw,76px)}.intro .portrait,.bio .portrait{width:64%;max-width:265px}.highlights{font-size:12px;text-align:center}.highlights b{font-size:27px}.highlights span{font-size:14px}.highlights div{justify-content:start;padding:0 4px}.cards,.entry,.facts,.dataCard{grid-template-columns:1fr}.bars{display:none}.dataCard{padding:28px}.sectionTitle{margin-top:36px}.facts{gap:18px}.facts h2{margin-top:16px}.kicker{letter-spacing:1px;font-size:11px}.social{gap:13px}.buttons{gap:8px}.btn{font-size:14px;padding:12px}.project{padding:22px}.entry{padding:24px 0}.bio{margin-top:0}header{padding:16px 0}.filters button{font-size:14px}.detail{margin-top:36px}}
+.builder h1{margin:14px 0;font-size:clamp(40px,6vw,70px)}
+.builder>p{max-width:76ch;margin-bottom:34px}
+.workspace{display:grid;grid-template-columns:minmax(270px,35%) minmax(0,1fr);gap:24px;align-items:start}
+.controls,.preview{padding:24px;background:#eef2f9;border-radius:14px}
+.controls{background:white;border:1px solid var(--line)}
+.controls label{font-size:15px}.controls textarea{resize:vertical}
+.controls form>label:first-child{margin:0}
+.controls details{margin:22px 0}
+.controls summary{cursor:pointer;font-size:14px}
+.controls #generate{width:100%}
+.fileline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fileline .btn,.fileline button{position:relative;margin:0;padding:9px 12px;font-size:14px}
+.sr{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.fileline label:focus-within{outline:2px solid var(--green)}
+#choices label{padding:14px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;border-top:1px solid var(--line);line-height:1.35;margin:0}
+#choices small{grid-column:2;letter-spacing:.2px}
+#choices input{align-self:start;margin-top:3px}
+#choices strong{display:block;margin:24px 0 12px}
+#audit p,#exports p,.preview .row span{font-size:14px}
+#audit h3{margin-top:24px}
+#paper{background:white;padding:7%;min-height:435px;margin:20px 0;box-shadow:0 2px 9px #10203d0d;color:#111;font:15px/1.43 Arial,sans-serif}
+#paper h2{font-size:32px}
+.cv-section,.cv-title,.cv-name{font-weight:bold;break-after:avoid}
+.cv-section{margin-top:16px;text-transform:uppercase;font-size:1.09em;border-bottom:1px solid #898989}
+.cv-name{font-size:1.65em}.cv-title{margin-top:9px}.cv-body{margin-top:4px}
+@media(max-width:970px){.workspace{grid-template-columns:1fr}.preview,.controls{padding:16px}#paper{padding:5%;font-size:14px}.builder{margin-top:30px}}
+@media print{
+ @page{size:A4;margin:16mm}
+ body:has(.resumePage){background:white}
+ body:has(.resumePage) :is(header,footer),.resumePage .builder>:not(.workspace),.resumePage .controls,.resumePage .preview>:not(#paper),.resumePage output{display:none!important}
+ .resumePage,.resumePage .builder,.resumePage .workspace,.resumePage .preview,.resumePage #paper{width:auto;margin:0;padding:0;display:block;background:white;box-shadow:none;min-height:0}
+ .resumePage #paper{font:10.5pt/1.32 Arial,sans-serif}
+ .cv-body{break-inside:avoid}
+}
+.resources{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0}
+.distribution{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding:26px 0;margin:25px 0;border-block:1px solid var(--line);font-size:14px}
+.distribution strong,.dataNumbers strong{display:block;font:40px Georgia,serif}
+.distribution meter{width:100%;height:14px;display:block;margin-top:9px}
+.distribution meter::-webkit-meter-optimum-value{background:#245bc3}
+.dataNumbers{border-left:1px solid #7594c5;padding-left:20%;color:#c2d9ff}
+.dataNumbers strong{color:white}.dataNumbers strong:nth-of-type(2){margin-top:20px}
+@media(max-width:700px){.distribution{grid-template-columns:1fr 1fr}.dataNumbers{margin-top:15px;border:0;padding:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.dataNumbers strong{font-size:25px}}

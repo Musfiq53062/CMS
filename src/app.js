@@ -66,7 +66,7 @@ function rows(list,edit=false){
  ${edit?a('/admin/'+x.kind+'/'+x.id,'Edit','btn secondary'):a('/'+x.kind+'/'+x.id,'↗','arrow')}</article>`).join('')||'<p>No entries yet.</p>'
 }
 let profile
-const socials=`<a href="https://github.com/Musfiq53062">GitHub ↗</a><a href="https://www.linkedin.com/in/md-musfiqur-rahman-060623248/">LinkedIn ↗</a><a href="https://www.researchgate.net/profile/Md-Musfiqur-Rahman-12">ResearchGate ↗</a>`
+const socials=`<a href="https://orcid.org/0009-0003-5287-8755">ORCID ↗</a><a href="https://github.com/Musfiq53062">GitHub ↗</a><a href="https://www.linkedin.com/in/md-musfiqur-rahman-060623248/">LinkedIn ↗</a><a href="https://www.researchgate.net/profile/Md-Musfiqur-Rahman-12">ResearchGate ↗</a>`
 const datasetID='f309ba41-512a-4f73-baa4-9ceeebae2513'
 function shell(html,title){
  const paths=['','publications','projects','data','about']
@@ -74,7 +74,7 @@ function shell(html,title){
  page.innerHTML=`<header><a href="/" class="brand"><b>MR</b> Musfiqur Rahman</a><button id="menu" class="secondary" aria-expanded="false">Menu</button>
  <nav>${paths.map((p,i)=>a('/'+p,['Home','Research','Projects','Dataset','About'][i],route===p?'active':'')).join('')}<a class="btn secondary" href="/cv.pdf" download>CV ↓</a></nav></header>
  <main>${html}<output></output></main>
- <footer><div><strong>Md. Musfiqur Rahman</strong><br>Dhaka, Bangladesh</div><div class="social">${socials}</div><div class="social"><a href="/demo/admin">CMS demo</a><a href="/admin">Sign in</a></div></footer>`
+ <footer><div><strong>Md. Musfiqur Rahman</strong><br>Dhaka, Bangladesh</div><div class="social">${socials}</div><div class="social"><a href="/resume">Résumé builder</a><a href="/demo/admin">CMS demo</a><a href="/admin">Sign in</a></div></footer>`
  const menu=document.querySelector('#menu')
  menu.onclick=()=>menu.setAttribute('aria-expanded',document.querySelector('nav').classList.toggle('open'))
 }
@@ -86,20 +86,30 @@ function profileEditor(){
  try{await api('/rest/v1/folio_profile?id=eq.1','PATCH',Object.fromEntries(new FormData(ev.target)));go('/about')}catch(err){showError(err)}
  }
 }
+function references(x){
+ const refs={
+  'f309ba41-512a-4f73-baa4-9ceeebae2511':[['AIUB research record','https://vpc.aiub.edu/Files/student-research/Explainable_Machine_Learning_for_Regional_Load-Shedding_Severity_Classification_Using_Supply-Side_Co.html']],
+  [datasetID]:[['Dataset DOI','https://doi.org/10.17632/yp5y4thtfm.1'],['Original 2019–2024 dataset','https://doi.org/10.17632/x7r7wdb39k.1'],['BPDB archive','https://misc.bpdb.gov.bd/daily-generation-archive']],
+  'b409ba41-512a-4f73-baa4-9ceeebae2522':[['Source dataset · Bangla text','https://doi.org/10.17632/2py5gb6xh7.1']]
+ }
+ return (refs[x.id]||[]).map(([label,url])=>'<a href="'+url+'">'+label+' ↗</a>').join('')
+}
 function portfolio(){
- const papers=items.filter(x=>x.kind==='publications')
+ const research=items.filter(x=>x.kind==='publications')
+ const proposals=research.filter(x=>/^Proposal/i.test(x.label))
+ const papers=research.filter(x=>!proposals.includes(x))
  const data=items.find(x=>x.id===datasetID)
  const projects=items.filter(x=>x.kind==='projects'&&x!==data)
  const lead=papers.find(x=>x.id.endsWith('ae2511'))
  const portrait=`<div class="portrait"><img src="/portrait.webp" width="460" height="460" alt="Md. Musfiqur Rahman"><span>AIUB &nbsp; / &nbsp; CSE</span></div>`
- const dataCard=data?`<a class="dataCard" href="/data"><div><small>Open dataset &nbsp; / &nbsp; Mendeley Data</small><h2>${e(data.title)}</h2><strong>Explore the dataset →</strong></div><div class="bars" aria-hidden="true">${Array.from({length:26},()=>'<i></i>').join('')}</div></a>`:''
+ const dataCard=data?`<a class="dataCard" href="/data"><div><small>Open dataset &nbsp; / &nbsp; Mendeley Data</small><h2>${e(data.title)}</h2><strong>Explore the dataset →</strong></div><div class="dataNumbers"><strong>2,428</strong> daily records<strong>45</strong> variables</div></a>`:''
  const list=(arr)=>arr.map(x=>`<article class="entry"><div><small>${e(x.label)}</small></div><div><h3>${a('/'+x.kind+'/'+x.id,e(x.title))}</h3><p>${e(x.body.split('\n')[0])}</p></div><span class="arrow">↗</span></article>`).join('')||'<p>No entries to display.</p>'
  const heading=(label,path)=>`<div class="row sectionTitle"><h2>${label}</h2>${a('/'+path,'View all →')}</div>`
  const cards=arr=>`<div class="cards">${arr.map(x=>`<a class="project" href="/projects/${x.id}"><small>${e(x.label)} ↗</small><h3>${e(x.title)}</h3><p>${e(x.body.split('\n')[0])}</p></a>`).join('')}</div>`
  if(!route){
  shell(`<div class="intro"><div><small class="kicker">Machine learning &nbsp; / &nbsp; Software engineering</small><h1>Md. Musfiqur<br><em>Rahman</em></h1>
  <p>${e(profile.intro)}</p><div class="buttons"><a class="btn" href="/publications">Explore research →</a><a class="btn secondary" href="/cv.pdf" download>Download CV ↓</a></div><div class="social">${socials}</div></div>${portrait}</div>
- <div class="highlights"><div><b>3.93 <span>/ 4.00</span></b>CGPA at AIUB</div><div><b>${papers.filter(p=>!p.label.includes('In progress')).length}</b>Conference papers</div><div><b>${projects.length}</b>Selected projects</div></div>
+ <div class="highlights"><div><b>3.93 <span>/ 4.00</span></b>CGPA at AIUB</div><div><b>${papers.filter(p=>!p.label.includes('In progress')).length}</b>Conference papers</div><div><b>${projects.length}</b>Projects & studies</div></div>
  ${heading('Selected research','publications')}${list((lead?[lead,...papers.filter(x=>x!==lead)]:papers).slice(0,3))}
  ${dataCard}${heading('Selected projects','projects')}${cards(projects.slice(0,3))}`,'Machine learning & software')
  }else if(route==='about'){
@@ -109,17 +119,17 @@ function portfolio(){
  <h2>Teaching</h2><p>${e(profile.teaching)}</p>
  <h2>Honors & credentials</h2><ul>${profile.honors.split('\n').map(t=>'<li>'+e(t)+'</li>').join('')}</ul></section>`,'About')
  }else if(route==='publications'&&!sub){
- shell(`<section><small>Research archive</small><h1>Papers & manuscripts</h1><h2>Conference papers</h2>${list(papers.filter(x=>!x.label.includes('In progress')))}<h2>In progress</h2>${list(papers.filter(x=>x.label.includes('In progress')))}</section>${dataCard}`,'Research')
+ shell(`<section><small>Research archive</small><h1>Papers & manuscripts</h1><h2>Conference papers</h2>${list(papers.filter(x=>!x.label.includes('In progress')))}<h2>In progress</h2>${list(papers.filter(x=>x.label.includes('In progress')))}<h2>Research proposals</h2>${list(proposals)}</section>${dataCard}`,'Research')
  }else if(route==='projects'&&!sub){
- const types=['All','Machine learning','Software','Hardware']
- const group=x=>/IRPC|SHAP|NLP|Python|vision/i.test(x.label)?1:/logic|MATLAB|ESP8266/i.test(x.label)?3:2
- shell(`<section><small>Engineering & experiments</small><h1>Projects</h1><div class="filters">${types.map((t,i)=>`<button aria-pressed="${!i}">${t}</button>`).join('')}</div><div id="results">${cards(projects)}</div></section>`,'Projects')
+ const types=['All','Machine learning','Software','Hardware & networks','Coursework']
+ const group=x=>/IRPC|SHAP|NLP|Python|vision/i.test(x.label)?1:/logic|MATLAB|ESP8266|Networking|Assembly/i.test(x.label)?3:/Algorithms|OpenGL|Coursework/i.test(x.label)?4:2
+ shell(`<section><small>Engineering & experiments</small><h1>Projects</h1><div class="distribution" aria-label="Projects by area">${types.slice(1).map((type,i)=>{const n=projects.filter(x=>group(x)===i+1).length;return `<div><strong>${n}</strong> ${type}<meter min="0" max="${projects.length||1}" value="${n}" aria-label="${type}"></meter></div>`}).join('')}</div><div class="filters">${types.map((t,i)=>`<button aria-pressed="${!i}">${t}</button>`).join('')}</div><div id="results">${cards(projects)}</div></section>`,'Projects')
  const filters=document.querySelectorAll('.filters button')
  filters.forEach((btn,i)=>btn.onclick=()=>{filters.forEach(b=>b.setAttribute('aria-pressed',b===btn));document.querySelector('#results').innerHTML=cards(projects.filter(x=>!i||group(x)===i))})
  }else{
  const x=route==='data'?data:items.find(v=>v.kind===route&&v.id===sub)
  if(!x)return shell('<h2>Entry unavailable</h2>'+a('/','Return home'),'Unavailable')
- shell(`<section class="detail">${a(x===data?'/':'/'+x.kind,'← '+(x===data?'Home':x.kind==='projects'?'Projects':'Research'))}<h1>${e(x.title)}</h1><small>${e(x.label)}</small><p>${e(x.body)}</p>${x.link?.startsWith('https://')?'<a class="btn" href="'+e(x.link)+'">'+(x===data?'Open dataset':x.link.startsWith('https://github.com/')?'View code':'Visit resource')+' ↗</a>':''}<div id="file"></div></section>`,x.title)
+ shell(`<section class="detail">${a(x===data?'/':'/'+x.kind,'← '+(x===data?'Home':x.kind==='projects'?'Projects':'Research'))}<h1>${e(x.title)}</h1><small>${e(x.label)}</small><p>${e(x.body)}</p>${x.link?.startsWith('https://')?'<a class="btn" href="'+e(x.link)+'">'+(x===data?'Open dataset':x.link.startsWith('https://github.com/')?'View code':'Visit resource')+' ↗</a>':''}<div class="resources">${references(x)}</div><div id="file"></div></section>`,x.title)
  document.querySelector('meta[name=description]').content=x.body.slice(0,160)
  if(x.media)displayFile(x).catch(showError)
  }
@@ -150,7 +160,7 @@ function publicView(){
  else{
  const x=live.find(v=>v.kind===route&&v.id===sub)
  if(!x)return layout('<h2>Entry unavailable</h2>'+a('/','Home'),'Unavailable')
- layout(`<section class="detail">${a('/'+route,'← '+cap(route))}<h1>${e(x.title)}</h1><small>${e(x.label)}</small><p>${e(x.body)}</p>${x.link?.startsWith('https://')?'<a href="'+e(x.link)+'">Visit resource ↗</a>':''}<div id="file"></div></section>`,x.title)
+ layout(`<section class="detail">${a('/'+route,'← '+cap(route))}<h1>${e(x.title)}</h1><small>${e(x.label)}</small><p>${e(x.body)}</p>${x.link?.startsWith('https://')?'<a href="'+e(x.link)+'">Visit resource ↗</a>':''}<div class="resources">${references(x)}</div><div id="file"></div></section>`,x.title)
  document.querySelector('meta[name=description]').content=x.body.slice(0,160)
  if(x.media)displayFile(x).catch(showError)
  }
@@ -164,7 +174,7 @@ async function displayFile(x){
 }
 function dashboard(){
  if(!demo&&sub==='profile')return profileEditor()
- if(!sub)return layout(`<section><small>Editor workspace</small><h1>Dashboard</h1>${demo?'':'<a class="btn secondary" href="/admin/profile">Edit profile</a>'}
+ if(!sub)return layout(`<section><small>Editor workspace</small><h1>Dashboard</h1>${demo?'':'<a class="btn secondary" href="/admin/profile">Edit profile</a> <a class="btn" href="/resume">Build résumé</a>'}
  <div class="stats">${[...kinds,'drafts'].map(k=>'<div><b>'+items.filter(x=>k==='drafts'?!x.published:x.kind===k).length+'</b>'+cap(k)+'</div>').join('')}</div>
  <div class="buttons">${kinds.map(k=>a('/admin/'+k+'/new','New '+k.slice(0,-1),'btn')).join('')}</div><h2>Content</h2>${rows(items,true)}</section>`,'Dashboard',true)
  if(!kinds.includes(sub))return go('/admin')
@@ -221,6 +231,10 @@ async function start(){
  }
  if(!demo)profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
  items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
+ if(!demo&&route==='resume'){
+  const {mount}=await import('/builder/ui.js')
+  return mount(items.filter(x=>x.published),profile,shell)
+ }
  if(admin)dashboard();else publicView()
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})

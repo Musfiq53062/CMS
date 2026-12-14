@@ -2,3 +2,4 @@ User-agent: *
 Disallow: /admin
 Disallow: /demo
 Sitemap: https://cms-musfiq53062.vercel.app/sitemap.xml
+Disallow: /resume
