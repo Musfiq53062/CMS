@@ -1,0 +1,1 @@
+{"name":"portfolio-cms","private":true,"type":"module","scripts":{"build":"node --check src/app.js && node --check api/sitemap.js && node build.js"}}

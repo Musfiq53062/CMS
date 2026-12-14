@@ -1,0 +1,227 @@
+const page=document.querySelector('#page')
+const demo=/^\/demo(\/|$)/.test(location.pathname), base=demo?'/demo':''
+const [route='',sub='',id='']=location.pathname.slice(base.length+1).split('/')
+const admin=route==='admin', kinds=['publications','projects']
+const name=demo?'Avery Reed':'Md. Musfiqur Rahman'
+const e=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const cap=s=>s[0].toUpperCase()+s.slice(1)
+const go=p=>location.assign(base+p)
+const a=(p,label,cls='')=>`<a class="${cls}" href="${base+p}">${label}</a>`
+const samples=[
+ {id:'paper',kind:'publications',label:'Workshop · 2026',title:'Mapping shade on city streets',body:'A study of how trees change walking conditions on summer afternoons.',published:true},
+ {id:'map',kind:'projects',label:'Python · GIS',title:'Neighborhood shade atlas',body:'An interactive map of shaded walking routes between public parks.',published:true},
+ {id:'draft',kind:'projects',label:'Sensors',title:'Garden weather log',body:'A small temperature logger for school gardens.',published:false}]
+let items=[], token=admin&&!demo?sessionStorage.folioToken:''
+async function api(path,method='GET',data){
+ const headers={apikey:config.key}
+ if(token)headers.Authorization='Bearer '+token
+ if(data)headers['Content-Type']=data instanceof File?data.type:'application/json'
+ const r=await fetch(config.url+path,{method,headers,body:data instanceof File?data:JSON.stringify(data),cache:'no-store'})
+ if(!r.ok)throw Error(path.startsWith('/auth')?'Sign-in failed. Check your verified account and password.':'Request failed ('+r.status+'). Check access and try again.')
+ if(path.startsWith('/storage')&&method==='GET')return r.blob()
+ const s=await r.text()
+ return s?JSON.parse(s):null
+}
+const table='/rest/v1/folio_items'
+function layout(html,title,manage=false){
+ document.title=title+' · '+name
+ if(admin||demo){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
+ const links=manage?['admin','admin/publications','admin/projects','']:['','publications','projects','about']
+ page.innerHTML=(demo?'<aside>Interactive demo · Fictional records · This tab only &nbsp; <a href="/">Exit demo</a></aside>':'')+
+ `<header>${a('/',`<b>${name[0]}</b><strong>${name}</strong>`,'brand')}<button id="menu" class="secondary" aria-expanded="false">Menu</button>
+ <nav>${links.map((l,i)=>a('/'+l,(manage?['Dashboard','Publications','Projects','View site']:['Home','Publications','Projects','About'])[i],l===[route,sub].filter(Boolean).join('/')?'active':'')).join('')}
+ ${manage?'<button id="logout">Sign out</button>':a('/admin',demo?'Demo login':'Admin','secondary btn')}</nav></header>
+ <main>${html}<output></output></main>
+ <footer>© 2026 ${name} ${demo?'<button id="reset" class="secondary">Reset demo</button>':'<a href="/demo/admin">Try the CMS demo ↗</a>'}</footer>`
+ const menu=document.querySelector('#menu')
+ menu.onclick=()=>menu.setAttribute('aria-expanded',document.querySelector('nav').classList.toggle('open'))
+ if(demo)document.querySelector('#reset').onclick=()=>{delete sessionStorage.samples;delete sessionStorage.trial;go('/admin')}
+ if(manage)document.querySelector('#logout').onclick=async()=>{
+ delete sessionStorage.trial;delete sessionStorage.folioToken
+ if(!demo)await api('/auth/v1/logout','POST').catch(()=>{})
+ go('/admin')}
+}
+function showError(err){document.querySelector('output').textContent=err.message}
+function login(msg=''){
+ layout(`<section class="panel"><small>${demo?'Demo workspace':'Portfolio CMS'}</small><h2>Editor sign in</h2>
+ <p>${demo?'Try creating a publication, attaching a PDF or editing a project. Use View site to check published changes. Demo files stay in this tab.':'Access is restricted to the verified portfolio administrator.'}</p>
+ <form>${demo?'':'<label>Email<input required type="email" autocomplete="username" name="email"></label><label>Password<input required type="password" autocomplete="current-password" name="password"></label>'}
+ <div class="buttons"><button>${demo?'Sign in as demo editor':'Sign in'}</button>${demo?a('/','Browse sample site'):a('/demo/admin','Try the demo')}</div></form><p>${e(msg)}</p></section>`,'Sign in')
+ document.querySelector('form').onsubmit=async ev=>{
+ ev.preventDefault()
+ try{
+ if(demo)sessionStorage.trial='1'
+ else{
+ const data=await api('/auth/v1/token?grant_type=password','POST',Object.fromEntries(new FormData(ev.target)))
+ token=data.access_token
+ if(!await api('/rest/v1/rpc/folio_admin','POST',{}))throw Error('Administrator access required.')
+ sessionStorage.folioToken=token
+ }
+ go('/admin')
+ }catch(err){token='';showError(err)}
+ }
+}
+function rows(list,edit=false){
+ return list.map(x=>`<article><small>${e(x.label)}${edit?'<br>'+(x.published?'Published':'Draft'):''}</small><div><h3>${a('/'+(edit?'admin/':'')+x.kind+'/'+x.id,e(x.title))}</h3>${edit?'':'<p>'+e(x.body.slice(0,145))+(x.body.length>145?'…':'')+'</p>'}</div>
+ ${edit?a('/admin/'+x.kind+'/'+x.id,'Edit','btn secondary'):a('/'+x.kind+'/'+x.id,'↗','arrow')}</article>`).join('')||'<p>No entries yet.</p>'
+}
+let profile
+const socials=`<a href="https://github.com/Musfiq53062">GitHub ↗</a><a href="https://www.linkedin.com/in/md-musfiqur-rahman-060623248/">LinkedIn ↗</a><a href="https://www.researchgate.net/profile/Md-Musfiqur-Rahman-12">ResearchGate ↗</a>`
+const datasetID='f309ba41-512a-4f73-baa4-9ceeebae2513'
+function shell(html,title){
+ const paths=['','publications','projects','data','about']
+ document.title=title+' · '+name
+ page.innerHTML=`<header><a href="/" class="brand"><b>MR</b> Musfiqur Rahman</a><button id="menu" class="secondary" aria-expanded="false">Menu</button>
+ <nav>${paths.map((p,i)=>a('/'+p,['Home','Research','Projects','Dataset','About'][i],route===p?'active':'')).join('')}<a class="btn secondary" href="/cv.pdf" download>CV ↓</a></nav></header>
+ <main>${html}<output></output></main>
+ <footer><div><strong>Md. Musfiqur Rahman</strong><br>Dhaka, Bangladesh</div><div class="social">${socials}</div><div class="social"><a href="/demo/admin">CMS demo</a><a href="/admin">Sign in</a></div></footer>`
+ const menu=document.querySelector('#menu')
+ menu.onclick=()=>menu.setAttribute('aria-expanded',document.querySelector('nav').classList.toggle('open'))
+}
+function profileEditor(){
+ const labels={intro:'Homepage introduction',about:'Biography',teaching:'Teaching experience',honors:'Honors and certificates (one per line)',skills:'Skills (comma separated)'}
+ layout(`<form class="panel"><small>Portfolio</small><h2>Edit profile</h2>${Object.entries(labels).map(([key,label])=>`<label>${label}<textarea required rows="4" name="${key}">${e(profile[key])}</textarea></label>`).join('')}<div class="buttons"><button>Save profile</button><a href="/admin">Cancel</a></div><output></output></form>`,'Profile',true)
+ document.querySelector('form').onsubmit=async ev=>{
+ ev.preventDefault()
+ try{await api('/rest/v1/folio_profile?id=eq.1','PATCH',Object.fromEntries(new FormData(ev.target)));go('/about')}catch(err){showError(err)}
+ }
+}
+function portfolio(){
+ const papers=items.filter(x=>x.kind==='publications')
+ const data=items.find(x=>x.id===datasetID)
+ const projects=items.filter(x=>x.kind==='projects'&&x!==data)
+ const lead=papers.find(x=>x.id.endsWith('ae2511'))
+ const portrait=`<div class="portrait"><img src="/portrait.webp" width="460" height="460" alt="Md. Musfiqur Rahman"><span>AIUB &nbsp; / &nbsp; CSE</span></div>`
+ const dataCard=data?`<a class="dataCard" href="/data"><div><small>Open dataset &nbsp; / &nbsp; Mendeley Data</small><h2>${e(data.title)}</h2><strong>Explore the dataset →</strong></div><div class="bars" aria-hidden="true">${Array.from({length:26},()=>'<i></i>').join('')}</div></a>`:''
+ const list=(arr)=>arr.map(x=>`<article class="entry"><div><small>${e(x.label)}</small></div><div><h3>${a('/'+x.kind+'/'+x.id,e(x.title))}</h3><p>${e(x.body.split('\n')[0])}</p></div><span class="arrow">↗</span></article>`).join('')||'<p>No entries to display.</p>'
+ const heading=(label,path)=>`<div class="row sectionTitle"><h2>${label}</h2>${a('/'+path,'View all →')}</div>`
+ const cards=arr=>`<div class="cards">${arr.map(x=>`<a class="project" href="/projects/${x.id}"><small>${e(x.label)} ↗</small><h3>${e(x.title)}</h3><p>${e(x.body.split('\n')[0])}</p></a>`).join('')}</div>`
+ if(!route){
+ shell(`<div class="intro"><div><small class="kicker">Machine learning &nbsp; / &nbsp; Software engineering</small><h1>Md. Musfiqur<br><em>Rahman</em></h1>
+ <p>${e(profile.intro)}</p><div class="buttons"><a class="btn" href="/publications">Explore research →</a><a class="btn secondary" href="/cv.pdf" download>Download CV ↓</a></div><div class="social">${socials}</div></div>${portrait}</div>
+ <div class="highlights"><div><b>3.93 <span>/ 4.00</span></b>CGPA at AIUB</div><div><b>${papers.filter(p=>!p.label.includes('In progress')).length}</b>Conference papers</div><div><b>${projects.length}</b>Selected projects</div></div>
+ ${heading('Selected research','publications')}${list((lead?[lead,...papers.filter(x=>x!==lead)]:papers).slice(0,3))}
+ ${dataCard}${heading('Selected projects','projects')}${cards(projects.slice(0,3))}`,'Machine learning & software')
+ }else if(route==='about'){
+ shell(`<section class="bio"><div><small>About me</small><h1>Md. Musfiqur Rahman</h1><p>${e(profile.about)}</p><div class="social">${socials}</div></div>${portrait}</section>
+ <section class="facts"><h2>Education</h2><div><h3>American International University–Bangladesh</h3><p>BSc in Computer Science and Engineering · 2023–2027 (expected)<br>CGPA 3.93 / 4.00</p><p>Dhaka Residential Model College · HSC 2021 · GPA 5.00<br>Patuakhali Govt. Jubilee High School · SSC 2019 · GPA 5.00</p></div>
+ <h2>Technical skills</h2><div>${profile.skills.split(',').map(s=>'<span class="chip">'+e(s.trim())+'</span>').join('')}</div>
+ <h2>Teaching</h2><p>${e(profile.teaching)}</p>
+ <h2>Honors & credentials</h2><ul>${profile.honors.split('\n').map(t=>'<li>'+e(t)+'</li>').join('')}</ul></section>`,'About')
+ }else if(route==='publications'&&!sub){
+ shell(`<section><small>Research archive</small><h1>Papers & manuscripts</h1><h2>Conference papers</h2>${list(papers.filter(x=>!x.label.includes('In progress')))}<h2>In progress</h2>${list(papers.filter(x=>x.label.includes('In progress')))}</section>${dataCard}`,'Research')
+ }else if(route==='projects'&&!sub){
+ const types=['All','Machine learning','Software','Hardware']
+ const group=x=>/IRPC|SHAP|NLP|Python|vision/i.test(x.label)?1:/logic|MATLAB|ESP8266/i.test(x.label)?3:2
+ shell(`<section><small>Engineering & experiments</small><h1>Projects</h1><div class="filters">${types.map((t,i)=>`<button aria-pressed="${!i}">${t}</button>`).join('')}</div><div id="results">${cards(projects)}</div></section>`,'Projects')
+ const filters=document.querySelectorAll('.filters button')
+ filters.forEach((btn,i)=>btn.onclick=()=>{filters.forEach(b=>b.setAttribute('aria-pressed',b===btn));document.querySelector('#results').innerHTML=cards(projects.filter(x=>!i||group(x)===i))})
+ }else{
+ const x=route==='data'?data:items.find(v=>v.kind===route&&v.id===sub)
+ if(!x)return shell('<h2>Entry unavailable</h2>'+a('/','Return home'),'Unavailable')
+ shell(`<section class="detail">${a(x===data?'/':'/'+x.kind,'← '+(x===data?'Home':x.kind==='projects'?'Projects':'Research'))}<h1>${e(x.title)}</h1><small>${e(x.label)}</small><p>${e(x.body)}</p>${x.link?.startsWith('https://')?'<a class="btn" href="'+e(x.link)+'">'+(x===data?'Open dataset':x.link.startsWith('https://github.com/')?'View code':'Visit resource')+' ↗</a>':''}<div id="file"></div></section>`,x.title)
+ document.querySelector('meta[name=description]').content=x.body.slice(0,160)
+ if(x.media)displayFile(x).catch(showError)
+ }
+}
+
+function publicView(){
+ if(!demo)return portfolio()
+ const live=items.filter(x=>x.published)
+ if(!route){
+ layout(`<div class="hero"><div><small>${demo?'Urban ecology · Demo':'Dhaka, Bangladesh · AIUB'}</small>
+ <h1>${demo?'Avery Reed':'Md. Musfiqur<br>Rahman'}</h1>
+ <p>${demo?'I study the spaces where cities and nature meet.':'I study computer science at AIUB. My research explores how machine learning can explain patterns in electricity supply, language and health.'}</p>
+ <div class="buttons">${a('/publications','Explore research ↓','btn')}${demo?a('/admin','Open demo CMS','btn secondary'):'<a href="/cv.pdf" download class="btn secondary">Download CV ↓</a>'}</div></div>
+ <figure><canvas width="900" height="680" aria-label="Abstract line illustration of a rolling landscape"></canvas><figcaption>Fig. 01 <span>Signal study</span></figcaption></figure></div>`+
+ kinds.map(k=>`<div class="row"><h2>${cap(k)}</h2>${a('/'+k,'All '+k+' →')}</div>`+rows(live.filter(x=>x.kind===k).slice(0,2))).join(''),'Research & software')
+ const c=document.querySelector('canvas').getContext('2d')
+ c.fillStyle='#ffb479';c.beginPath();c.arc(596,209,107,0,7);c.fill()
+ for(let i=0;i<59;i++){
+ c.beginPath()
+ for(let x=0;x<=900;x+=3){
+ const y=332+i*7+65*Math.cos(x/117+i/16)+34*Math.sin(x/79-i/14)-128*Math.exp(-((x-316-i*6)**2)/26200)
+ c.lineTo(x,y)}
+ c.strokeStyle=i%8?'#82d8bf':'#e5fbe0';c.lineWidth=1.7;c.stroke()
+ c.lineTo(900,800);c.lineTo(0,800);c.fillStyle='#103c3e';c.fill()
+ }
+ }else if(route==='about')layout('<section><small>About</small><h1>'+name+'</h1><p>'+(demo?'This fictional portfolio is a private sandbox for trying the CMS.':'I’m a BSc student in Computer Science and Engineering at American International University–Bangladesh. My work spans explainable machine learning, Bangla NLP and computer vision. I also build software using Python, C# and SQL and tutor students in programming and mathematics.')+'</p>'+(demo?'':'<a href="/cv.pdf" download>Download CV ↓</a>')+'</section>','About')
+ else if(kinds.includes(route)&&!sub)layout('<section><small>Portfolio</small><h1>'+cap(route)+'</h1>'+rows(live.filter(x=>x.kind===route))+'</section>',cap(route))
+ else{
+ const x=live.find(v=>v.kind===route&&v.id===sub)
+ if(!x)return layout('<h2>Entry unavailable</h2>'+a('/','Home'),'Unavailable')
+ layout(`<section class="detail">${a('/'+route,'← '+cap(route))}<h1>${e(x.title)}</h1><small>${e(x.label)}</small><p>${e(x.body)}</p>${x.link?.startsWith('https://')?'<a href="'+e(x.link)+'">Visit resource ↗</a>':''}<div id="file"></div></section>`,x.title)
+ document.querySelector('meta[name=description]').content=x.body.slice(0,160)
+ if(x.media)displayFile(x).catch(showError)
+ }
+}
+async function displayFile(x){
+ const url=demo?x.data:URL.createObjectURL(await api('/storage/v1/object/authenticated/folio-files/'+x.media))
+ const el=document.createElement(x.media.endsWith('.pdf')?'a':'img')
+ if(el.tagName==='A'){el.href=url;el.download=x.media;el.textContent='Download PDF ↓'}
+ else{el.src=url;el.alt=x.title}
+ document.querySelector('#file').append(el)
+}
+function dashboard(){
+ if(!demo&&sub==='profile')return profileEditor()
+ if(!sub)return layout(`<section><small>Editor workspace</small><h1>Dashboard</h1>${demo?'':'<a class="btn secondary" href="/admin/profile">Edit profile</a>'}
+ <div class="stats">${[...kinds,'drafts'].map(k=>'<div><b>'+items.filter(x=>k==='drafts'?!x.published:x.kind===k).length+'</b>'+cap(k)+'</div>').join('')}</div>
+ <div class="buttons">${kinds.map(k=>a('/admin/'+k+'/new','New '+k.slice(0,-1),'btn')).join('')}</div><h2>Content</h2>${rows(items,true)}</section>`,'Dashboard',true)
+ if(!kinds.includes(sub))return go('/admin')
+ const list=items.filter(x=>x.kind===sub)
+ if(!id)return layout(`<section><div class="row"><h1>${cap(sub)}</h1>${a('/admin/'+sub+'/new','New '+sub.slice(0,-1),'btn')}</div>${rows(list,true)}</section>`,cap(sub),true)
+ const x=id==='new'?{kind:sub}:list.find(v=>v.id===id)
+ if(!x)return go('/admin/'+sub)
+ const heading=(x.id?'Edit ':'New ')+sub.slice(0,-1)
+ layout(`<form class="panel"><small>Content editor</small><h2>${heading}</h2>
+ <label>Title<input required maxlength="240" name="title" value="${e(x.title)}"></label>
+ <label>Venue or technology and year<input required name="label" value="${e(x.label)}"></label>
+ <label>Description<textarea required rows="5" name="body">${e(x.body)}</textarea></label>
+ <label>Resource URL<input type="url" name="link" pattern="https://.*" placeholder="https://" value="${e(x.link)}"></label>
+ <label>PDF or image (up to ${demo?2:5} MB)<input name="upload" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
+ ${x.media?'<label><input type="checkbox" name="remove"> Remove attachment</label>':''}
+ <label><input type="checkbox" name="published" ${x.published?'checked':''}> Published</label>
+ <div class="buttons"><button>Save changes</button>${a('/admin/'+sub,'Cancel')}${x.id?'<button type="button" id="delete" class="secondary">Delete</button>':''}</div><output></output></form>`,heading,true)
+ const form=document.querySelector('form')
+ async function save(remove){
+ const btn=form.querySelector('button')
+ btn.disabled=true
+ try{
+ const f=new FormData(form),file=f.get('upload')
+ const entry={kind:sub,title:f.get('title').trim(),body:f.get('body').trim(),label:f.get('label').trim(),link:f.get('link'),published:f.has('published'),media:f.has('remove')?'':x.media||''}
+ if(!remove&&(!entry.title||!entry.body||!entry.label))throw Error('Complete the required fields.')
+ if(!remove&&file.size){
+ const ext={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]
+ if(!ext||file.size>(demo?2:5)*1048576)throw Error('Check the file format and size.')
+ entry.media=crypto.randomUUID()+'.'+ext
+ if(demo)entry.data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)})
+ else await api('/storage/v1/object/folio-files/'+entry.media,'POST',file)
+ }
+ if(demo){
+ const next=items.filter(v=>v.id!==x.id)
+ if(!remove)next.unshift({...x,...entry,id:x.id||crypto.randomUUID()})
+ sessionStorage.samples=JSON.stringify(next)
+ }else{
+ await api(table+(x.id?'?id=eq.'+x.id:''),remove?'DELETE':x.id?'PATCH':'POST',remove?undefined:entry)
+ if(x.media&&(remove||entry.media!==x.media))await api('/storage/v1/object/folio-files','DELETE',{prefixes:[x.media]}).catch(()=>{})
+ }
+ go('/admin/'+sub)
+ }catch(err){showError(err);btn.disabled=false}
+ }
+ form.onsubmit=ev=>{ev.preventDefault();save(false)}
+ if(x.id)document.querySelector('#delete').onclick=()=>{if(confirm('Permanently delete this entry?'))save(true)}
+}
+async function start(){
+ if(admin){
+ if(demo?!sessionStorage.trial:!token)return login()
+ if(!demo){
+ try{if(!await api('/rest/v1/rpc/folio_admin','POST',{}))throw Error()}
+ catch{delete sessionStorage.folioToken;token='';return login('Please sign in again.')}
+ }
+ }
+ if(!demo)profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
+ items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
+ if(admin)dashboard();else publicView()
+}
+window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
+start().catch(err=>layout('<h2>Unable to load content</h2><p>'+e(err.message)+'</p><a href="/demo/admin">Open the independent demo</a>','Connection error'))
