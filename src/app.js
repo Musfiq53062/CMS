@@ -174,7 +174,7 @@ async function displayFile(x){
 }
 function dashboard(){
  if(!demo&&sub==='profile')return profileEditor()
- if(!sub)return layout(`<section><small>Editor workspace</small><h1>Dashboard</h1>${demo?'':'<a class="btn secondary" href="/admin/profile">Edit profile</a> <a class="btn" href="/resume">Build résumé</a>'}
+ if(!sub)return layout(`<section><small>Editor workspace</small><h1>Dashboard</h1>${demo?'':'<a class="btn secondary" href="/admin/profile">Edit profile</a> <a class="btn secondary" href="/resume?profile=1">CV profile</a> <a class="btn" href="/resume">Build résumé</a>'}
  <div class="stats">${[...kinds,'drafts'].map(k=>'<div><b>'+items.filter(x=>k==='drafts'?!x.published:x.kind===k).length+'</b>'+cap(k)+'</div>').join('')}</div>
  <div class="buttons">${kinds.map(k=>a('/admin/'+k+'/new','New '+k.slice(0,-1),'btn')).join('')}</div><h2>Content</h2>${rows(items,true)}</section>`,'Dashboard',true)
  if(!kinds.includes(sub))return go('/admin')
