@@ -15,14 +15,15 @@ Create a publication with a short description and attach a small PDF. Check **Pu
 
 ## Build a targeted résumé
 
-[Open the builder](https://cms-musfiq53062.vercel.app/resume), enter the target role, paste the circular or import a TXT or Markdown file. Select **Match experience**, check the suggested evidence and add a contact email for the export. The application does not save the circular or contact fields to the CMS. They stay in the current page unless you export or print.
+[Open the studio](https://cms-musfiq53062.vercel.app/resume) and try a sample vacancy. For an application, paste the posting, enter a public HTTPS URL or upload a text-based PDF, DOCX or TXT. Review the extracted role, responsibilities and mandatory and preferred qualifications. Check eligibility, deadlines and any terms that the parser missed.
 
-![Résumé builder](docs/builder.webp)
+![Résumé studio](docs/builder.webp)
 
-- A local dictionary matches role terms, skills and related fields against published records, curated evidence tags and the public profile. Drafts are excluded. Review the highest-ranked four entries and change the selection when needed.
-- Review unrecognized qualifications manually, including years of experience, location and eligibility. Matching is rule-based and does not predict hiring decisions.
-- Export a single-column DOCX, UTF-8 text or XeLaTeX source. Choose **Print / Save PDF** and disable browser headers and footers for a searchable PDF. Verify the page breaks before applying.
-- The exported documents exclude ResearchGate. The public portfolio retains its professional links.
+1. Choose research, AI/ML or software engineering, or let the vacancy determine the track. See the [benchmark review](docs/benchmarks.md) for the reasoning behind the templates.
+2. Compare the supporting records and gaps. Adjust the project and publication selection. Academic interests do not establish technical skills. Proposals and unconfirmed claims are excluded.
+3. Choose Modern Academic, Technical Professional or Minimal ATS. Review the summary, edit bullets, reorder sections and check the page budget. Supply your contact details. ResearchGate is excluded from documents.
+4. Check the independent rule-based audit before downloading PDF, Word, XeLaTeX or TXT. Scores describe automated checks. Verify every edited claim, spelling, reading order and final pagination yourself. No score predicts acceptance.
+5. Save an encrypted snapshot in the current browser with a unique passphrase. Losing the passphrase or clearing site data prevents recovery. The signed-in owner can instead save private revisions to Supabase and edit the master CV profile from the dashboard.
 
 ## Screenshots
 
@@ -46,7 +47,7 @@ Captured in Chromium on the live deployment. Editor views use the fictional demo
 
 ## Stack and architecture
 
-HTML, responsive CSS, JavaScript and Canvas run in the browser. Node.js builds static files and serves a dynamic XML sitemap on Vercel. Supabase supplies PostgreSQL, PostgREST, Auth and private object storage.
+HTML, responsive CSS, JavaScript and Canvas run in the browser. Node.js and esbuild bundle the studio. Vercel functions handle the sitemap, public URL imports and optional owner-only AI. PDF.js extracts text. pdf-lib, fontkit and docx generate downloads. Supabase supplies PostgreSQL, PostgREST, Auth and private object storage.
 
 ```mermaid
 flowchart TD
@@ -61,17 +62,19 @@ flowchart TD
   Map[Sitemap function] -->|Published URLs| DB
   Demo[Demo editor] --> Tab[Session storage]
   Tab --> Preview[Demo portfolio]
-  DB -->|Published entries| Matcher[Browser matcher]
+  DB -->|Published entries| Matcher[Evidence and vacancy analysis]
   Circular[Job circular] --> Matcher
-  Matcher --> Exports[Local résumé exports]
+  Matcher --> Writer[Track-specific writer]
+  Writer --> Audit[Evidence and layout checks]
+  Audit --> Exports[Local résumé exports]
 ```
 
 The frontend requests a fresh list on page load. Published entries have permanent UUID routes. The database checks the signed-in user's confirmed email against a private allowlist. Only the publishable key is embedded in the build. Sign out when finished. Expired sessions require a fresh login.
 
 ## Installation and database setup
 
-1. Use Node.js 24 and npm. There are no runtime packages to install. Run `git clone https://github.com/Musfiq53062/CMS.git` then `cd CMS`. Run `npm test` for the local matching and export tests.
-2. For a new Supabase project, run both files in `supabase/migrations/` in filename order once in the SQL editor. Run `supabase/seed.sql` followed by `supabase/directory.sql` for the portfolio records. Use the seed only on a new project. It updates several fixed portfolio entries. The deployed project already has this data. Never rerun the schema on that project.
+1. Use Node.js 24 and npm. Run `git clone https://github.com/Musfiq53062/CMS.git` then `cd CMS` and `npm ci`. Run `npm test` for the local matching and export tests.
+2. For a new Supabase project, run all files in `supabase/migrations/` in filename order once in the SQL editor. Run `supabase/seed.sql` followed by `supabase/directory.sql` for the portfolio records. Use the seed only on a new project. It updates several fixed portfolio entries. The deployed project already has this data. Never rerun the schema on that project.
 3. In Supabase Authentication → Users, create the owner using the verified address you control and a unique private password. Confirm the address. In the SQL editor run the following with the owner's actual email. This is already configured for the original production owner.
 
 ```sql

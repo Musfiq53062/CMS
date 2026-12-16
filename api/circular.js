@@ -139,9 +139,13 @@ export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
   if(req.method!=='POST')return res.status(405).json({error:'POST required.'})
-  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'') ||
-     !req.headers.origin || req.headers.origin!=='https://'+req.headers.host &&
-       !(req.headers.origin==='http://'+req.headers.host && /^localhost(:\d+)?$/.test(req.headers.host)))
+  const host=req.headers.host
+  const expected=(/^localhost(:\d+)?$/.test(host)?'http://':'https://')+host
+  // Some browsers omit Origin for credential-free requests. Require both
+  // same-origin Fetch Metadata and the exact referring host in that case.
+  const sameSite=req.headers.origin ? req.headers.origin===expected :
+    req.headers['sec-fetch-site']==='same-origin' && req.headers.referer?.startsWith(expected+'/')
+  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'') || !sameSite)
     return res.status(403).json({error:'Import from the résumé builder.'})
   const controller=new AbortController()
   let timer

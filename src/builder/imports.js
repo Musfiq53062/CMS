@@ -134,7 +134,7 @@ export async function readFile(file){
 export async function readURL(url){
   let response
   try{
-    response=await fetch('/api/circular',{method:'POST',headers:{'Content-Type':'application/json'},
+    response=await fetch('/api/circular',{method:'POST',referrerPolicy:'same-origin',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({url:url.trim()}),signal:AbortSignal.timeout(16000),credentials:'omit'})
   }catch{throw new Error('Job page unavailable. Retry or paste the description.')}
   const mime=response.headers.get('content-type')||''

@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.4.0 · 16 December 2026
+
+- Rebuilt the résumé workspace around vacancy requirements, selected source records and three document templates.
+- Added direct PDF, DOCX, XeLaTeX and text downloads, job import, a separate audit and revision history.
+- Added optional owner-only model assistance. The browser pipeline works without model credentials.
+- Added a reviewed additive Supabase migration for private revisions and portfolio link corrections.
+
 ## 0.3.0 · 14 December 2026
 
 - Published the CMS source on GitHub, preserving the initial README commit.

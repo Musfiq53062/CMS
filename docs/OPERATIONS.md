@@ -34,6 +34,46 @@ To repeat the public tests, install playwright-core and @sparticuz/chromium in a
 After owner onboarding, test creating a draft in each editor, uploading an image and a PDF, publishing, inspecting from an anonymous session, changing and unpublishing, confirming the attachment is hidden and deleting the test record. Verify storage cleanup. These production checks are outstanding.
 
 
-## Résumé verification
+## Application studio
 
-Run `npm test` on Node 24. The test cases cover keyword boundaries, unsupported skills, private drafts and export escaping. For live checks, use the browser test dependencies described above and run `node docs/check-builder.mjs` in a disposable checkout. The script writes test files into the working directory. Review the PDF with a text extractor and open the Word file. Never commit applicant contact data, private drafts or job circulars. Keep curated tags in src/builder/match.js synchronized if repurposing an entry ID.
+The ten responsibilities share structured data through src/builder/pipeline.js. These are cooperating software modules. Most operations are deterministic and run in the browser.
+
+| Responsibility | Inputs and outputs |
+| --- | --- |
+| Recruitment | engine.js extracts employer, role, seniority, field, quoted requirements and priorities. Unknown requirements need manual review. |
+| Benchmarking | benchmarks.js selects the relevant guidance from the [reviewed sources](benchmarks.md) before drafting. Refresh the review when guidance changes. No per-application web crawl runs. |
+| Profile audit | evidence.js checks published source records, known content and confirmation status. A is ready, B requires careful wording, C requires confirmation and D is unsupported. |
+| Academic selection | The research track separates paper status, authorship, datasets, interests and ongoing work. |
+| Engineering selection | engine.js ranks evidence by contribution, task, domain and outcome and rewards complementary coverage. |
+| ATS structure | documents.js produces a single ordered stream of ordinary paragraphs and supported skills. |
+| Writing | writer.js orders evidence and writes a summary. Optional model suggestions go back through the audit. |
+| Design | Three templates share type, margin and grouping rules. A draft can drop secondary bullets when space is short. |
+| Independent review | audit.js reports 14 heuristic dimensions and blocks detected critical errors. It cannot establish factual truth or proofread all freeform edits. |
+| Export | doc-pdf.js measures embedded fonts, doc-word.js writes styled paragraphs, doc-tex.js escapes input and documents.js serializes text. |
+
+### Owner and privacy
+
+Apply the reviewed migration 20261216000100_cv_revisions.sql once. It also corrects project links. Review those updates against your own seed before running it on a different portfolio. The dashboard's CV profile opens the owner editor. Confirm the source and classification before approving a record. Recheck after changing public titles or descriptions. A private profile revision is a snapshot. Review later public changes against saved overrides. A restored application keeps the earlier evidence, selection and text.
+
+Uploads are parsed locally. URL imports send the URL to the Vercel function. Use only public URLs without tokens. Paste the text from protected, scanned or script-rendered listings. Guest saves use local AES-GCM encryption with a passphrase-derived key. Owner saves use an append-only Postgres table with row-level security. Keep database backups private and handle removal requests through a reviewed administrative database operation. Generated downloads belong to the user and are not uploaded to public storage.
+
+Optional AI requires CV_AI_URL (full HTTPS chat completions endpoint), CV_AI_MODEL and CV_AI_KEY in Vercel server environment variables. Redeploy, sign in as the confirmed owner and explicitly enable assistance. The provider receives the posting and, for writing, selected evidence. Check provider retention terms before use. Do not include sensitive data in postings. Leave these settings empty for local generation. Rotate exposed secrets and never commit environment files.
+
+### Verification
+
+Run `npm ci` and `npm test` with Node 24. In a disposable Linux checkout install playwright-core and @sparticuz/chromium with npm install --no-save. Run `node docs/studio-check.mjs` against production or set STUDIO_HOST to an HTTPS preview. Set OUTPUT_DIR to a private temporary directory. The test uses example contact details. Install Poppler, LibreOffice Writer, python3-docx, TeX Live XeTeX with recommended fonts and TeX Gyre. In the output directory run
+
+```sh
+mkdir -p rendered latex
+for name in research ml software
+do
+  for pass in 1 2
+  do
+    xelatex -output-directory=latex -no-shell-escape -interaction=nonstopmode -halt-on-error "$name.tex" || exit 1
+  done
+  libreoffice --headless --convert-to pdf --outdir rendered "$name.docx"
+done
+python3 "$REPO/docs/validate.py"
+```
+
+Set REPO to the absolute checkout path. Inspect each page and compilation log after automated validation. Font substitutions in Word and long edits can change pagination. Always review the actual document before applying.
