@@ -94,24 +94,38 @@ function references(x){
  }
  return (refs[x.id]||[]).map(([label,url])=>'<a href="'+url+'">'+label+' ↗</a>').join('')
 }
+// Decorative line studies. The motifs distinguish subject areas and carry no data.
+function motif(n,id=''){
+ const flip=parseInt(id.slice(-2),10)||0
+ const paths=Array.from({length:19},(_,i)=>{
+  const y=6+i*6
+  if(n===2)return `M-5 ${y} H95 L145 ${y-36} H212 L264 ${y+18} H370`
+  if(n===3)return `M-5 ${y} H${65+i*5} v-34 h80 v67 h84 v-33 H370`
+  if(n===4)return `M-5 ${y} Q${90+i*6} ${168-i*9} 190 58 T370 ${y}`
+  return `M-5 ${y+16} C80 ${y-88} 128 ${180-i*3} 210 ${80-i*4} S308 ${y-25} 370 ${y+30}`
+ })
+ return `<svg class="motif tone${n}" aria-hidden="true" viewBox="0 0 360 120" preserveAspectRatio="none"><g transform="translate(${flip%2?360:0} ${flip%3?0:120}) scale(${flip%2?-1:1} ${flip%3?1:-1})"><circle cx="${260-flip%5*27}" cy="57" r="38" fill="currentColor" opacity=".15"/><path d="${paths.join(' ')}" stroke="currentColor" stroke-width="1.15" fill="none"/></g></svg>`
+}
 function portfolio(){
+ document.body.classList.add('folio')
  const research=items.filter(x=>x.kind==='publications')
  const proposals=research.filter(x=>/^Proposal/i.test(x.label))
  const papers=research.filter(x=>!proposals.includes(x))
  const data=items.find(x=>x.id===datasetID)
  const projects=items.filter(x=>x.kind==='projects'&&x!==data)
  const lead=papers.find(x=>x.id.endsWith('ae2511'))
- const portrait=`<div class="portrait"><img src="/portrait.webp" width="460" height="460" alt="Md. Musfiqur Rahman"><span>AIUB &nbsp; / &nbsp; CSE</span></div>`
+ const portrait=`<div class="portrait">${motif(1)}<img src="/portrait.webp" width="460" height="460" alt="Md. Musfiqur Rahman"><span>Dhaka, Bangladesh</span></div>`
  const dataCard=data?`<a class="dataCard" href="/data"><div><small>Open dataset &nbsp; / &nbsp; Mendeley Data</small><h2>${e(data.title)}</h2><strong>Explore the dataset →</strong></div><div class="dataNumbers"><strong>2,428</strong> daily records<strong>45</strong> variables</div></a>`:''
  const list=(arr)=>arr.map(x=>`<article class="entry"><div><small>${e(x.label)}</small></div><div><h3>${a('/'+x.kind+'/'+x.id,e(x.title))}</h3><p>${e(x.body.split('\n')[0])}</p></div><span class="arrow">↗</span></article>`).join('')||'<p>No entries to display.</p>'
  const heading=(label,path)=>`<div class="row sectionTitle"><h2>${label}</h2>${a('/'+path,'View all →')}</div>`
- const cards=arr=>`<div class="cards">${arr.map(x=>`<a class="project" href="/projects/${x.id}"><small>${e(x.label)} ↗</small><h3>${e(x.title)}</h3><p>${e(x.body.split('\n')[0])}</p></a>`).join('')}</div>`
+ const group=x=>/IRPC|SHAP|NLP|Python|vision/i.test(x.label)?1:/logic|MATLAB|ESP8266|Networking|Assembly/i.test(x.label)?3:/Algorithms|OpenGL|Coursework/i.test(x.label)?4:2
+ const cards=arr=>`<div class="cards">${arr.map(x=>`<a class="project" href="/projects/${x.id}">${motif(group(x),x.id)}<small>${e(x.label)} ↗</small><h3>${e(x.title)}</h3><p>${e(x.body.split('\n')[0])}</p></a>`).join('')}</div>`
  if(!route){
- shell(`<div class="intro"><div><small class="kicker">Machine learning &nbsp; / &nbsp; Software engineering</small><h1>Md. Musfiqur<br><em>Rahman</em></h1>
- <p>${e(profile.intro)}</p><div class="buttons"><a class="btn" href="/publications">Explore research →</a><a class="btn secondary" href="/cv.pdf" download>Download CV ↓</a></div><div class="social">${socials}</div></div>${portrait}</div>
+ shell(`<div class="intro"><div><small class="kicker">CSE undergraduate &nbsp; · &nbsp; AIUB</small><h1>Md. Musfiqur<br><em>Rahman</em></h1>
+ <p>${e(profile.intro)}</p><div class="buttons"><a class="btn" href="/publications">Read my research →</a><a class="btn secondary" href="/cv.pdf" download>Download CV ↓</a></div><div class="social">${socials}</div></div>${portrait}</div>
  <div class="highlights"><div><b>3.93 <span>/ 4.00</span></b>CGPA at AIUB</div><div><b>${papers.filter(p=>!p.label.includes('In progress')).length}</b>Conference papers</div><div><b>${projects.length}</b>Projects & studies</div></div>
  ${heading('Selected research','publications')}${list((lead?[lead,...papers.filter(x=>x!==lead)]:papers).slice(0,3))}
- ${dataCard}${heading('Selected projects','projects')}${cards(projects.slice(0,3))}`,'Machine learning & software')
+ ${dataCard}${heading('Selected projects','projects')}${cards(['b24','c10','f14'].map(k=>projects.find(x=>x.id[0]+x.id.slice(-2)===k)).filter(Boolean).concat(projects.filter(x=>!['b24','c10','f14'].includes(x.id[0]+x.id.slice(-2)))).slice(0,3))}`,'Machine learning & software')
  }else if(route==='about'){
  shell(`<section class="bio"><div><small>About me</small><h1>Md. Musfiqur Rahman</h1><p>${e(profile.about)}</p><div class="social">${socials}</div></div>${portrait}</section>
  <section class="facts"><h2>Education</h2><div><h3>American International University–Bangladesh</h3><p>BSc in Computer Science and Engineering · 2023–2027 (expected)<br>CGPA 3.93 / 4.00</p><p>Dhaka Residential Model College · HSC 2021 · GPA 5.00<br>Patuakhali Govt. Jubilee High School · SSC 2019 · GPA 5.00</p></div>
@@ -119,17 +133,33 @@ function portfolio(){
  <h2>Teaching</h2><p>${e(profile.teaching)}</p>
  <h2>Honors & credentials</h2><ul>${profile.honors.split('\n').map(t=>'<li>'+e(t)+'</li>').join('')}</ul></section>`,'About')
  }else if(route==='publications'&&!sub){
- shell(`<section><small>Research archive</small><h1>Papers & manuscripts</h1><h2>Conference papers</h2>${list(papers.filter(x=>!x.label.includes('In progress')))}<h2>In progress</h2>${list(papers.filter(x=>x.label.includes('In progress')))}<h2>Research proposals</h2>${list(proposals)}</section>${dataCard}`,'Research')
+ shell(`<section><small>Research archive</small><h1>Papers & manuscripts</h1><p class="deck">My research spans energy systems, Bangla language processing and computer vision. Each entry identifies its current stage, from an initial proposal to a conference presentation.</p><h2>Conference papers</h2>${list(papers.filter(x=>!x.label.includes('In progress')))}<h2>In progress</h2>${list(papers.filter(x=>x.label.includes('In progress')))}<h2>Research proposals</h2>${list(proposals)}</section>${dataCard}`,'Research')
  }else if(route==='projects'&&!sub){
  const types=['All','Machine learning','Software','Hardware & networks','Coursework']
- const group=x=>/IRPC|SHAP|NLP|Python|vision/i.test(x.label)?1:/logic|MATLAB|ESP8266|Networking|Assembly/i.test(x.label)?3:/Algorithms|OpenGL|Coursework/i.test(x.label)?4:2
- shell(`<section><small>Engineering & experiments</small><h1>Projects</h1><div class="distribution" aria-label="Projects by area">${types.slice(1).map((type,i)=>{const n=projects.filter(x=>group(x)===i+1).length;return `<div><strong>${n}</strong> ${type}<meter min="0" max="${projects.length||1}" value="${n}" aria-label="${type}"></meter></div>`}).join('')}</div><div class="filters">${types.map((t,i)=>`<button aria-pressed="${!i}">${t}</button>`).join('')}</div><div id="results">${cards(projects)}</div></section>`,'Projects')
+ shell(`<section><small>Engineering & experiments</small><h1>Projects</h1><p class="deck">Explore research implementations, software applications and coursework. Search by problem, method or technology.</p><input type="search" id="findWork" aria-label="Search projects" placeholder="Search projects, e.g. Python or MySQL"><div class="distribution" aria-label="Projects by area">${types.slice(1).map((type,i)=>{const n=projects.filter(x=>group(x)===i+1).length;return `<div><strong>${n}</strong> ${type}<meter min="0" max="${projects.length||1}" value="${n}" aria-label="${type}"></meter></div>`}).join('')}</div><div class="filters">${types.map((t,i)=>`<button aria-pressed="${!i}">${t}</button>`).join('')}</div><div id="results">${cards(projects)}</div></section>`,'Projects')
  const filters=document.querySelectorAll('.filters button')
- filters.forEach((btn,i)=>btn.onclick=()=>{filters.forEach(b=>b.setAttribute('aria-pressed',b===btn));document.querySelector('#results').innerHTML=cards(projects.filter(x=>!i||group(x)===i))})
+ let category=0
+ const field=document.querySelector('#findWork')
+ function filter(){
+  const q=field.value.trim().toLowerCase()
+  const shown=projects.filter(x=>(!category||group(x)===category)&&[x.label,x.body,x.title].join(' ').toLowerCase().includes(q))
+  document.querySelector('#results').innerHTML=shown.length?cards(shown):'<p>No matching projects. Try a different term or category.</p>'
+ }
+ field.oninput=filter
+ filters.forEach((btn,i)=>btn.onclick=()=>{category=i;filters.forEach(b=>b.setAttribute('aria-pressed',b===btn));filter()})
  }else{
  const x=route==='data'?data:items.find(v=>v.kind===route&&v.id===sub)
  if(!x)return shell('<h2>Entry unavailable</h2>'+a('/','Return home'),'Unavailable')
- shell(`<section class="detail">${a(x===data?'/':'/'+x.kind,'← '+(x===data?'Home':x.kind==='projects'?'Projects':'Research'))}<h1>${e(x.title)}</h1><small>${e(x.label)}</small><p>${e(x.body)}</p>${x.link?.startsWith('https://')?'<a class="btn" href="'+e(x.link)+'">'+(x===data?'Open dataset':x.link.startsWith('https://github.com/')?'View code':'Visit resource')+' ↗</a>':''}<div class="resources">${references(x)}</div><div id="file"></div></section>`,x.title)
+ const article=x.body.split(/\n\s*\n/).map((s,i)=>s.startsWith('## ')?`<h2>${e(s.slice(3))}</h2>`:`<p class="${i?'':'lede'}">${e(s)}</p>`).join('')
+ const pairs={f11:['b25','f13','b21'],b21:['f13','f11'],b25:['f11','f13'],f13:['f11','b21'],b22:['b31'],b31:['b22'],c25:['b23'],b23:['c25'],c26:['c27'],c27:['c26'],c14:['b26'],b26:['c14'],c16:['c10'],c10:['c16'],b28:['c20'],c20:['b28']}
+ const key=r=>r.id[0]+r.id.slice(-2)
+ const related=items.filter(r=>pairs[key(x)]?.includes(key(r)))
+ const more=related.map(r=>a(r===data?'/data':'/'+r.kind+'/'+r.id,e(r.title)+' ↗')).join('')
+ const resource=x.link?.startsWith('https://')?`<a class="btn" href="${e(x.link)}">${x===data?'Open dataset':x.link.startsWith('https://github.com/')?'View code':x.link.includes('iccit.org')?'Conference website':'Visit resource'} ↗</a>`:''
+ const extras=references(x)+(key(x)==='c10'?a('/resume','Try the résumé builder →'):'')
+ shell(`<section class="detail">${a(x===data?'/':'/'+x.kind,'← '+(x===data?'Home':x.kind==='projects'?'Projects':'Research'))}<div class="eyebrow"><small>${e(x.label)}</small></div><h1>${e(x.title)}</h1>
+ ${x===data?'<div class="highlights"><div><b>2,428</b>Days recorded</div><div><b>45</b>Variables</div><div><b>CC BY</b>4.0 license</div></div>':''}
+ <div class="reading"><div>${article}<div id="file"></div></div><div class="links">${motif(x.kind==='projects'?group(x):1,x.id)}${resource||extras?'<small>Resources</small>'+resource+extras:''}${more?'<small>Related work</small>'+more:''}</div></div></section>`,x.title)
  document.querySelector('meta[name=description]').content=x.body.slice(0,160)
  if(x.media)displayFile(x).catch(showError)
  }
@@ -186,7 +216,7 @@ function dashboard(){
  layout(`<form class="panel"><small>Content editor</small><h2>${heading}</h2>
  <label>Title<input required maxlength="240" name="title" value="${e(x.title)}"></label>
  <label>Venue or technology and year<input required name="label" value="${e(x.label)}"></label>
- <label>Description<textarea required rows="5" name="body">${e(x.body)}</textarea></label>
+ <label>Description <span class="hint">Use the first line for the preview. Separate paragraphs with blank lines. Start a heading with ## and a space.</span><textarea required rows="12" name="body">${e(x.body)}</textarea></label>
  <label>Resource URL<input type="url" name="link" pattern="https://.*" placeholder="https://" value="${e(x.link)}"></label>
  <label>PDF or image (up to ${demo?2:5} MB)<input name="upload" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
  ${x.media?'<label><input type="checkbox" name="remove"> Remove attachment</label>':''}
@@ -239,3 +269,4 @@ async function start(){
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 start().catch(err=>layout('<h2>Unable to load content</h2><p>'+e(err.message)+'</p><a href="/demo/admin">Open the independent demo</a>','Connection error'))
+
