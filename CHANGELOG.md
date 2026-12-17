@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.5.0 · 17 December 2026
+
+- Updated all 34 published descriptions with methods, project scope and research status.
+- Added project search, related work, structured article sections and new public layouts.
+- Added a regression check for the complete archive and preserved source checks for the résumé builder.
+
 ## 0.4.0 · 16 December 2026
 
 - Rebuilt the résumé workspace around vacancy requirements, selected source records and three document templates.

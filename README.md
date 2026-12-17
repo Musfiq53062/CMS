@@ -13,6 +13,14 @@ A research portfolio for Md. Musfiqur Rahman. Visitors can read conference prese
 
 Create a publication with a short description and attach a small PDF. Check **Published**, save, then choose **View site** and open the new title. Return through **Demo login**, edit a project and clear **Published**. The project disappears from the sample site. Reset demo clears the tab's data. Demo attachments are limited to 2 MB each and share the browser's session storage quota.
 
+## Exploring and editing the portfolio
+
+The project archive combines live text search with category filters. Open a paper or project to read its scope, approach and documented result or current status. Related work connects papers with implementations and data. The line patterns are decorative. Counts are drawn from the published collection.
+
+In the owner editor, use the first line of the description for the archive preview. Leave a blank line between paragraphs. A standalone line beginning with `## ` creates a section heading. Text is escaped before display. A changed source requires a new review for automatic CV selection.
+
+For a fresh installation, apply `supabase/portfolio-descriptions.sql` after the directory seed. It only updates matching originals. Run `node docs/portfolio-check.mjs` with the browser dependencies in the operations guide to check the seeded portfolio on three screen sizes.
+
 ## Build a targeted résumé
 
 [Open the studio](https://cms-musfiq53062.vercel.app/resume) and try a sample vacancy. For an application, paste the posting, enter a public HTTPS URL or upload a text-based PDF, DOCX or TXT. Review the extracted role, responsibilities and mandatory and preferred qualifications. Check eligibility, deadlines and any terms that the parser missed.
@@ -35,6 +43,8 @@ Captured in Chromium on the live deployment. Editor views use the fictional demo
 | --- | --- |
 | ![Publications](docs/publications.webp) | ![Projects](docs/projects.webp) |
 | ![Publication management](docs/manage-publications.webp) | ![Project management](docs/manage-projects.webp) |
+
+![Dataset detail](docs/dataset.webp)
 
 ![Demo dashboard](docs/dashboard.webp)
 
