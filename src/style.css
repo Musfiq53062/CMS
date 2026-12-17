@@ -210,4 +210,10 @@ section>h2{font-size:32px;margin-top:48px}
 .hint{display:block;font-size:14px;font-weight:400}
 @media(max-width:940px){.folio .intro h1{font-size:clamp(49px,6.7vw,63px)}.folio .intro p{font-size:17px}.folio .entry{grid-template-columns:1fr;gap:8px}.folio .entry .arrow{display:none}.folio .social{gap:12px;font-size:13px}}
 @media(max-width:700px){.folio .portrait{max-width:300px;margin:6px auto 12px}.folio .intro{gap:20px;padding:35px 0}.folio .intro h1{font-size:clamp(44px,11.75vw,72px)}.folio .intro .social{margin-top:20px}.folio .entry{padding:22px 0}.folio .entry h3{font-size:23px}.folio .sectionTitle{margin-top:36px}.folio .sectionTitle h2{margin:10px 0}.folio .dataCard{gap:18px}.dataNumbers{display:flex;gap:8px;align-items:baseline;padding:0;border:0;flex-wrap:wrap;font-size:13px}.dataNumbers strong{font-size:22px}.reading{grid-template-columns:1fr;gap:20px}.reading .lede{font-size:19px}.reading p{font-size:17px}.folio .highlights{font-size:11px}.folio .highlights b{font-size:24px}.folio .detail{margin-top:26px}.eyebrow{margin-top:28px}.folio .filters{gap:6px}.folio .distribution{grid-template-columns:1fr 1fr}}
-
+.join{border-top:1px solid var(--line);padding-top:20px;margin-top:26px}
+.join a{font-weight:bold;display:inline-block}
+.enroll{max-width:590px;margin-block:36px}
+.enroll h2{font-size:clamp(31px,4vw,43px)}
+.enroll .hint{color:#475874}
+.enroll button:disabled{opacity:.65}
+.enroll output:empty{display:none}

@@ -8,7 +8,7 @@ A research portfolio for Md. Musfiqur Rahman. Visitors can read conference prese
 | --- | --- |
 | [Public portfolio](https://cms-musfiq53062.vercel.app/) | Public |
 | [Résumé builder](https://cms-musfiq53062.vercel.app/resume) | Match a circular to the public portfolio. No sign-in required. |
-| [Editor dashboard](https://cms-musfiq53062.vercel.app/admin) | Verified owner only. Owner onboarding pending at initial release. |
+| [Editor dashboard](https://cms-musfiq53062.vercel.app/admin) | Verified owner only. [Register owner account](https://cms-musfiq53062.vercel.app/admin/register). |
 | [Interactive sandbox](https://cms-musfiq53062.vercel.app/demo/admin) | Select **Sign in as demo editor**. No password or production privileges. |
 
 Create a publication with a short description and attach a small PDF. Check **Published**, save, then choose **View site** and open the new title. Return through **Demo login**, edit a project and clear **Published**. The project disappears from the sample site. Reset demo clears the tab's data. Demo attachments are limited to 2 MB each and share the browser's session storage quota.
@@ -85,7 +85,7 @@ The frontend requests a fresh list on page load. Published entries have permanen
 
 1. Use Node.js 24 and npm. Run `git clone https://github.com/Musfiq53062/CMS.git` then `cd CMS` and `npm ci`. Run `npm test` for the local matching and export tests.
 2. For a new Supabase project, run all files in `supabase/migrations/` in filename order once in the SQL editor. Run `supabase/seed.sql` followed by `supabase/directory.sql` for the portfolio records. Use the seed only on a new project. It updates several fixed portfolio entries. The deployed project already has this data. Never rerun the schema on that project.
-3. In Supabase Authentication → Users, create the owner using the verified address you control and a unique private password. Confirm the address. In the SQL editor run the following with the owner's actual email. This is already configured for the original production owner.
+3. Use a dedicated Supabase Auth project with email confirmation enabled. The owner registration trigger rejects other signup addresses. Before opening /admin/register, set the owner in the SQL editor using the email you control. This is already configured for the original production owner.
 
 ```sql
 insert into folio_private.owners(email) values (lower('owner@example.org'))

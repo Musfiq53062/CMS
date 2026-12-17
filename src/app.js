@@ -42,11 +42,54 @@ function layout(html,title,manage=false){
  go('/admin')}
 }
 function showError(err){document.querySelector('output').textContent=err.message}
+function registration(){
+ layout(`<section class="panel enroll"><small>Portfolio CMS · Owner setup</small>
+ <h2>Register owner account</h2>
+ <p>Use the approved administrator email. You’ll need to confirm your address before you can edit the portfolio.</p>
+ <form method="post">
+ <label>Owner email<input name="email" autocomplete="username" type="email" required></label>
+ <label>New password<input name="password" autocomplete="new-password" type="password" minlength="12" required></label>
+ <span class="hint">Use at least 12 characters and a unique password.</span>
+ <label>Confirm password<input name="repeat" autocomplete="new-password" type="password" minlength="12" required></label>
+ <output role="status"></output><div class="buttons"><button>Create account</button></div></form>
+ <div class="join">Already registered? <a href="/admin">Sign in →</a></div></section>`,'Owner registration')
+ const form=document.querySelector('.enroll form')
+ const status=form.querySelector('output'),button=form.querySelector('button')
+ form.onsubmit=async ev=>{
+  ev.preventDefault()
+  const {email,password,repeat}=Object.fromEntries(new FormData(form))
+  if(password!==repeat){status.textContent='Passwords do not match.';return}
+  button.disabled=true
+  status.textContent='Requesting confirmation…'
+  try{
+   // Require a separate password sign-in after confirmation. PKCE keeps
+   // session tokens out of the confirmation URL. No code is exchanged here.
+   const bytes=crypto.getRandomValues(new Uint8Array(32))
+   const challenge=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+   const res=await fetch(config.url+'/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+'/admin'),{
+    method:'POST',headers:{apikey:config.key,'Content-Type':'application/json'},
+    body:JSON.stringify({email:email.trim().toLowerCase(),password,code_challenge:challenge,code_challenge_method:'s256'}),
+    signal:AbortSignal.timeout(20000)
+   })
+   const result=await res.json()
+   if(!res.ok){
+    if(res.status===429)status.textContent='Too many requests. Wait before trying again.'
+    else if(result.code==='weak_password')status.textContent='Choose a stronger password and try again.'
+    else if(result.code==='email_address_not_authorized'||result.code==='unexpected_failure'&&/sending/i.test(result.msg||''))status.textContent='Confirmation email could not be sent. Check Supabase email delivery settings.'
+    else status.textContent='Registration unavailable. Check the approved email or sign in if you already registered.'
+    return
+   }
+   form.reset()
+   form.innerHTML='<h3>Check your email</h3><p>For a new account, open the confirmation link in your inbox, then return here to sign in. If you already confirmed your account, sign in now.</p><a class="btn" href="/admin">Go to sign in →</a>'
+  }catch{status.textContent='Could not reach the registration service. Check your connection and retry.'}
+  finally{button.disabled=false}
+ }
+}
 function login(msg=''){
  layout(`<section class="panel"><small>${demo?'Demo workspace':'Portfolio CMS'}</small><h2>Editor sign in</h2>
  <p>${demo?'Try creating a publication, attaching a PDF or editing a project. Use View site to check published changes. Demo files stay in this tab.':'Access is restricted to the verified portfolio administrator.'}</p>
  <form>${demo?'':'<label>Email<input required type="email" autocomplete="username" name="email"></label><label>Password<input required type="password" autocomplete="current-password" name="password"></label>'}
- <div class="buttons"><button>${demo?'Sign in as demo editor':'Sign in'}</button>${demo?a('/','Browse sample site'):a('/demo/admin','Try the demo')}</div></form><p>${e(msg)}</p></section>`,'Sign in')
+ <div class="buttons"><button>${demo?'Sign in as demo editor':'Sign in'}</button>${demo?a('/','Browse sample site'):a('/demo/admin','Try the demo')}</div></form><p role="status">${e(msg)}</p>${demo?'':'<div class="join">First visit? <a href="/admin/register">Register owner account →</a></div>'}</section>`,'Sign in')
  document.querySelector('form').onsubmit=async ev=>{
  ev.preventDefault()
  try{
@@ -74,7 +117,7 @@ function shell(html,title){
  page.innerHTML=`<header><a href="/" class="brand"><b>MR</b> Musfiqur Rahman</a><button id="menu" class="secondary" aria-expanded="false">Menu</button>
  <nav>${paths.map((p,i)=>a('/'+p,['Home','Research','Projects','Dataset','About'][i],route===p?'active':'')).join('')}<a class="btn secondary" href="/cv.pdf" download>CV ↓</a></nav></header>
  <main>${html}<output></output></main>
- <footer><div><strong>Md. Musfiqur Rahman</strong><br>Dhaka, Bangladesh</div><div class="social">${socials}</div><div class="social"><a href="/resume">Résumé builder</a><a href="/demo/admin">CMS demo</a><a href="/admin">Sign in</a></div></footer>`
+ <footer><div><strong>Md. Musfiqur Rahman</strong><br>Dhaka, Bangladesh</div><div class="social">${socials}</div><div class="social"><a href="/resume">Résumé builder</a><a href="/demo/admin">CMS demo</a><a href="/admin">Sign in</a><a href="/admin/register">Owner registration</a></div></footer>`
  const menu=document.querySelector('#menu')
  menu.onclick=()=>menu.setAttribute('aria-expanded',document.querySelector('nav').classList.toggle('open'))
 }
@@ -253,10 +296,16 @@ function dashboard(){
 }
 async function start(){
  if(admin){
+ if(!demo&&sub==='register'&&!token)return registration()
+ if(!demo&&!token&&(location.search||location.hash)){
+  const failed=new URLSearchParams(location.search).has('error')||location.hash.includes('error=')
+  history.replaceState(null,'','/admin')
+  return login(failed?'Confirmation link expired or invalid. Check your latest email.':'Sign in with your confirmed email and password.')
+ }
  if(demo?!sessionStorage.trial:!token)return login()
  if(!demo){
  try{if(!await api('/rest/v1/rpc/folio_admin','POST',{}))throw Error()}
- catch{delete sessionStorage.folioToken;token='';return login('Please sign in again.')}
+ catch{delete sessionStorage.folioToken;token='';return sub==='register'?registration():login('Please sign in again.')}
  }
  }
  if(!demo)profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
@@ -265,8 +314,8 @@ async function start(){
   const {mount}=await import('/builder/ui.js')
   return mount(items.filter(x=>x.published),profile,shell)
  }
+ if(admin&&sub==='register')return go('/admin')
  if(admin)dashboard();else publicView()
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 start().catch(err=>layout('<h2>Unable to load content</h2><p>'+e(err.message)+'</p><a href="/demo/admin">Open the independent demo</a>','Connection error'))
-

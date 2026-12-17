@@ -2,7 +2,11 @@
 
 ## Production
 
-The Vercel project cms-musfiq53062 was deployed directly. The Supabase project is Portfolio Content Management. The production and preview environments have the Supabase URL and publishable key. No privileged key is needed. The private owner allowlist is set. Complete account onboarding under Supabase Authentication → Users, then sign in at /admin.
+The Vercel project cms-musfiq53062 was deployed directly. The Supabase project is Portfolio Content Management. The production and preview environments have the Supabase URL and publishable key. No privileged key is needed. The private owner allowlist is set. Open /admin/register or select Register owner account on /admin. Use a unique password of at least 12 characters, confirm the email and return to /admin for a separate sign-in.
+
+The owner_registration migration restricts new Auth users to the private owner list across this dedicated project. Keep email confirmations enabled. Configure the production site URL and allow its exact /admin redirect in Supabase Authentication. Check SMTP delivery if confirmation mail fails. The callback never exchanges the code for a session. If the redirect goes to an old site after confirmation, go directly to /admin.
+
+Run node docs/registration-check.mjs with the same browser dependencies as the portfolio checks. Signup responses are intercepted to avoid sending real email or changing accounts.
 
 ## Git integration
 
