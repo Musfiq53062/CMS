@@ -30,6 +30,9 @@ test('sitemap uses the same visibility policy and exact dataset identifier',asyn
  const fetchOriginal=globalThis.fetch
  const oldURL=process.env.SUPABASE_URL
  const oldKey=process.env.SUPABASE_PUBLISHABLE_KEY
+ const oldHost=process.env.VERCEL_PROJECT_PRODUCTION_URL
+ // Isolate the test from Vercel build-time environment variables.
+ delete process.env.VERCEL_PROJECT_PRODUCTION_URL
  process.env.SUPABASE_URL='https://example.supabase.co'
  process.env.SUPABASE_PUBLISHABLE_KEY='example'
  const stored=[row(datasetID,'projects','https://doi.org/test'),row('c309ba41-512a-4f73-baa4-9ceeebae2513','projects','https://github.com/example/demo'),row('hidden','projects','')]
@@ -40,8 +43,12 @@ test('sitemap uses the same visibility policy and exact dataset identifier',asyn
   assert.match(xml,/portfolio.example\/data<\/loc>/)
   assert.match(xml,/portfolio.example\/projects\/c309ba41-512a-4f73-baa4-9ceeebae2513<\/loc>/)
   assert(!xml.includes('/hidden'))
+  process.env.VERCEL_PROJECT_PRODUCTION_URL='canonical.example'
+  await handler({headers:{host:'portfolio.example'}},{setHeader(){},end(content){xml=content}})
+  assert.match(xml,/https:\/\/canonical.example\/data<\/loc>/)
  }finally{
   globalThis.fetch=fetchOriginal
+  if(oldHost===undefined)delete process.env.VERCEL_PROJECT_PRODUCTION_URL;else process.env.VERCEL_PROJECT_PRODUCTION_URL=oldHost
   if(oldURL===undefined)delete process.env.SUPABASE_URL;else process.env.SUPABASE_URL=oldURL
   if(oldKey===undefined)delete process.env.SUPABASE_PUBLISHABLE_KEY;else process.env.SUPABASE_PUBLISHABLE_KEY=oldKey
  }
