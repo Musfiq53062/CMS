@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+- Restrict public project discovery and detail routes to GitHub-linked projects while retaining editor records and the separately published dataset.
+- Fix exact dataset sitemap routing and synchronize URLs with portfolio visibility.
+- Add a dedicated Data Analyst application track, sample vacancy, evidence selection and data-first section order. Keep unverified BI tools out of exports.
+- Prevent manually selected draft, unpublished or source-less evidence from bypassing the writer or audit.
+
 ## 0.5.0 · 17 December 2026
 
 - Updated all 34 published descriptions with methods, project scope and research status.

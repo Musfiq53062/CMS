@@ -1,3 +1,5 @@
+import {datasetID,selectPublicItems} from './portfolio-policy.js'
+
 const page=document.querySelector('#page')
 const demo=/^\/demo(\/|$)/.test(location.pathname), base=demo?'/demo':''
 const [route='',sub='',id='']=location.pathname.slice(base.length+1).split('/')
@@ -110,7 +112,6 @@ function rows(list,edit=false){
 }
 let profile
 const socials=`<a href="https://orcid.org/0009-0003-5287-8755">ORCID ↗</a><a href="https://github.com/Musfiq53062">GitHub ↗</a><a href="https://www.linkedin.com/in/md-musfiqur-rahman-060623248/">LinkedIn ↗</a><a href="https://www.researchgate.net/profile/Md-Musfiqur-Rahman-12">ResearchGate ↗</a>`
-const datasetID='f309ba41-512a-4f73-baa4-9ceeebae2513'
 function shell(html,title){
  const paths=['','publications','projects','data','about']
  document.title=title+' · '+name
@@ -179,7 +180,7 @@ function portfolio(){
  shell(`<section><small>Research archive</small><h1>Papers & manuscripts</h1><p class="deck">My research spans energy systems, Bangla language processing and computer vision. Each entry identifies its current stage, from an initial proposal to a conference presentation.</p><h2>Conference papers</h2>${list(papers.filter(x=>!x.label.includes('In progress')))}<h2>In progress</h2>${list(papers.filter(x=>x.label.includes('In progress')))}<h2>Research proposals</h2>${list(proposals)}</section>${dataCard}`,'Research')
  }else if(route==='projects'&&!sub){
  const types=['All','Machine learning','Software','Hardware & networks','Coursework']
- shell(`<section><small>Engineering & experiments</small><h1>Projects</h1><p class="deck">Explore research implementations, software applications and coursework. Search by problem, method or technology.</p><input type="search" id="findWork" aria-label="Search projects" placeholder="Search projects, e.g. Python or MySQL"><div class="distribution" aria-label="Projects by area">${types.slice(1).map((type,i)=>{const n=projects.filter(x=>group(x)===i+1).length;return `<div><strong>${n}</strong> ${type}<meter min="0" max="${projects.length||1}" value="${n}" aria-label="${type}"></meter></div>`}).join('')}</div><div class="filters">${types.map((t,i)=>`<button aria-pressed="${!i}">${t}</button>`).join('')}</div><div id="results">${cards(projects)}</div></section>`,'Projects')
+ shell(`<section><small>Engineering & experiments</small><h1>Projects</h1><p class="deck">Explore projects with linked code repositories. Search by problem, method or technology.</p><input type="search" id="findWork" aria-label="Search projects" placeholder="Search projects, e.g. Python or MySQL"><div class="distribution" aria-label="Projects by area">${types.slice(1).map((type,i)=>{const n=projects.filter(x=>group(x)===i+1).length;return `<div><strong>${n}</strong> ${type}<meter min="0" max="${projects.length||1}" value="${n}" aria-label="${type}"></meter></div>`}).join('')}</div><div class="filters">${types.map((t,i)=>`<button aria-pressed="${!i}">${t}</button>`).join('')}</div><div id="results">${cards(projects)}</div></section>`,'Projects')
  const filters=document.querySelectorAll('.filters button')
  let category=0
  const field=document.querySelector('#findWork')
@@ -260,7 +261,7 @@ function dashboard(){
  <label>Title<input required maxlength="240" name="title" value="${e(x.title)}"></label>
  <label>Venue or technology and year<input required name="label" value="${e(x.label)}"></label>
  <label>Description <span class="hint">Use the first line for the preview. Separate paragraphs with blank lines. Start a heading with ## and a space.</span><textarea required rows="12" name="body">${e(x.body)}</textarea></label>
- <label>Resource URL<input type="url" name="link" pattern="https://.*" placeholder="https://" value="${e(x.link)}"></label>
+ <label>Resource URL <span class="hint">Public projects need a GitHub repository URL. Papers and the dataset can use other resources.</span><input type="url" name="link" pattern="https://.*" placeholder="https://" value="${e(x.link)}"></label>
  <label>PDF or image (up to ${demo?2:5} MB)<input name="upload" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
  ${x.media?'<label><input type="checkbox" name="remove"> Remove attachment</label>':''}
  <label><input type="checkbox" name="published" ${x.published?'checked':''}> Published</label>
@@ -310,6 +311,7 @@ async function start(){
  }
  if(!demo)profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
  items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
+ if(!demo&&!admin)items=selectPublicItems(items)
  if(!demo&&route==='resume'){
   const {mount}=await import('/builder/ui.js')
   return mount(items.filter(x=>x.published),profile,shell)

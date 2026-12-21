@@ -1,9 +1,11 @@
+import {selectPublicItems,publicPath} from '../src/portfolio-policy.js'
+
 export default async function handler(req,res){
  const host=process.env.VERCEL_PROJECT_PRODUCTION_URL||req.headers.host
  if(!/^[a-z0-9.-]+$/i.test(host)) return res.status(400).end()
- const r=await fetch(process.env.SUPABASE_URL+'/rest/v1/folio_items?select=kind,id&published=eq.true',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY}})
+ const r=await fetch(process.env.SUPABASE_URL+'/rest/v1/folio_items?select=kind,id,link,published&published=eq.true',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY}})
  if(!r.ok)return res.status(503).end()
- const paths=['','projects','publications','about',...(await r.json()).map(x=>x.id.endsWith('ae2513')?'data':x.kind+'/'+x.id)]
+ const paths=['','projects','publications','about',...selectPublicItems(await r.json()).map(publicPath)]
  res.setHeader('Content-Type','application/xml')
  res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'<url><loc>https://'+host+'/'+p+'</loc></url>').join('')+'</urlset>')
 }

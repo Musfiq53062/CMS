@@ -48,8 +48,9 @@ const weight={context:1,preferred:2,required:4}
 const roles=/\b(?:intern(?:ship)?|research assistant|engineer|developer|analyst|scientist|fellow|programmer|assistantship)\b/i
 const action=/\b(?:design|develop|build|train|implement|conduct|collaborate|test|create|maintain|evaluate|deploy|document|investigate|analy[sz]e|prepare|collect|assist|support|optimize|write|review|compare|benchmark|debug|fine.tune|manage|work on)\b/i
 const degree=/\b(?:education|university|degree|college|student|enrolled|cgpa|gpa|bachelor|bsc|b\.sc|undergraduate|masters?|phd|graduate|computer science)\b/i
-const roleClass=s=>/\b(?:research|phd|academic|laboratory|lab assistant|fellowship)\b/i.test(s)?'research':
-  /\b(?:ml|ai|machine learning|deep learning|computer vision|nlp|data scien\w+|data analyst|natural language|neural network)\b/i.test(s)?'ml':
+const roleClass=s=>/\b(?:data analy(?:st|sis|tics)|business intelligence|bi analyst|reporting analyst)\b/i.test(s)?'data':
+  /\b(?:research|phd|academic|laboratory|lab assistant|fellowship)\b/i.test(s)?'research':
+  /\b(?:ml|ai|machine learning|deep learning|computer vision|nlp|data scien\w+|natural language|neural network)\b/i.test(s)?'ml':
   /\b(?:software|web|back ?end|front ?end|developer|full ?stack|programmer)\b/i.test(s)?'software':null
 
 export function analyze(job,category='auto',ai=null){
@@ -64,7 +65,7 @@ export function analyze(job,category='auto',ai=null){
   const employer=(grounded(ai?.employer)||field('company|organization|employer|organisation|lab')||headline.match(/\s(?:at|@)\s+([^,|.]+)/i)?.[1]||'Unspecified').slice(0,120)
   const industry=grounded(ai?.industry)||field('industry|sector')||['Healthcare','Finance','Education','Energy','E-commerce','Telecommunications','Cybersecurity','Banking','Fintech'].find(t=>new RegExp('\\b'+t+'\\b','i').test(source))||'Unspecified'
   const seniority=grounded(ai?.seniority)||role.match(/\b(?:intern(?:ship)?|trainee|entry.level|junior|undergraduate|senior|lead|graduate)\b/i)?.[0]||'Unspecified'
-  const track=['ml','software','research'].includes(category)?category:roleClass(norm(role))||roleClass(lower)||'software'
+  const track=['ml','software','research','data'].includes(category)?category:roleClass(norm(role))||roleClass(lower)||'software'
   const req=new Map(),responsibilities=[],education=[]
   function add(name,priority,quote){
     if(!name||!quote||!Object.hasOwn(weight,priority))return
@@ -121,7 +122,7 @@ const relatives={
  'Web development':['MVC','PHP','HTML','JavaScript','ASP.NET Core'],
  'Explainable AI':['SHAP']
 }
-const trusted=x=>['A','B'].includes(x.grade)&&Boolean(x.source)&&x.published!==false
+const trusted=x=>['A','B'].includes(x.grade)&&Boolean(String(x.source||'').trim())&&x.published!==false
 const generic=new Set(['Artificial intelligence','Computer science','Bachelor’s degree','Research experience','Publications','Research writing','Software projects','Teaching','Postgraduate degree'])
 const canonical=skill=>lexicon.find(([key])=>norm(key)===norm(skill))?.[0]||terms(skill)[0]||skill
 const known=new Map()
@@ -148,7 +149,8 @@ function support(x,requirement){
 const lane={
  research:{paper:10,dataset:8,project:4,manuscript:5,award:4,certificate:1,teaching:1},
  ml:{project:10,dataset:7,paper:5,manuscript:1,award:2,certificate:1},
- software:{project:10,certificate:4,award:2,teaching:1}
+ software:{project:10,certificate:4,award:2,teaching:1},
+ data:{dataset:18,project:10,paper:3,certificate:5,award:2}
 }
 function assess(record,analysis){
  const {category,requirements}=analysis
@@ -174,6 +176,7 @@ function assess(record,analysis){
  const score=(exactTask?60:0)+relevanceScore+strength*2+methods+Number(contribution)*2+Number(outcome)*3+(domain?9:0)+(lane[category][record.kind]||0)
  let eligible=trusted(record)&&record.kind in lane[category]&&(domain||specific.length>0)
  if(category==='software'&&record.kind==='project'&&!domain)eligible=false
+ if(category==='data'&&['project','dataset','paper'].includes(record.kind)&&!domain)eligible=false
  if(record.kind==='teaching'&&!relevance.some(q=>q.name==='Teaching'))eligible=false
  if(record.kind==='certificate'&&!specific.length)eligible=false
  if(record.kind==='award'&&!/dean|scholar/i.test(record.title)&&!specific.length)eligible=false

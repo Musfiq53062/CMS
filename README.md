@@ -15,7 +15,7 @@ Create a publication with a short description and attach a small PDF. Check **Pu
 
 ## Exploring and editing the portfolio
 
-The project archive combines live text search with category filters. Open a paper or project to read its scope, approach and documented result or current status. Related work connects papers with implementations and data. The line patterns are decorative. Counts are drawn from the published collection.
+The project archive lists published projects with GitHub repository links, using live text search and category filters. Repository-less projects remain editable in the owner dashboard but are omitted from public routes, related work, the résumé selection, and the sitemap. The separately published electricity dataset remains visible. Open a paper or project to read its scope, approach and documented result or current status. Related work connects papers with implementations and data. The line patterns are decorative. Counts are drawn from the published collection.
 
 In the owner editor, use the first line of the description for the archive preview. Leave a blank line between paragraphs. A standalone line beginning with `## ` creates a section heading. Text is escaped before display. A changed source requires a new review for automatic CV selection.
 
@@ -27,7 +27,7 @@ For a fresh installation, apply `supabase/portfolio-descriptions.sql` after the 
 
 ![Résumé studio](docs/builder.webp)
 
-1. Choose research, AI/ML or software engineering, or let the vacancy determine the track. See the [benchmark review](docs/benchmarks.md) for the reasoning behind the templates.
+1. Choose research, AI/ML, software engineering or data analysis, or let the vacancy determine the track. See the [benchmark review](docs/benchmarks.md) for the reasoning behind the templates.
 2. Compare the supporting records and gaps. Adjust the project and publication selection. Academic interests do not establish technical skills. Proposals and unconfirmed claims are excluded.
 3. Choose Modern Academic, Technical Professional or Minimal ATS. Review the summary, edit bullets, reorder sections and check the page budget. Supply your contact details. ResearchGate is excluded from documents.
 4. Check the independent rule-based audit before downloading PDF, Word, XeLaTeX or TXT. Scores describe automated checks. Verify every edited claim, spelling, reading order and final pagination yourself. No score predicts acceptance.
