@@ -10,7 +10,7 @@ const exact = (s,term) => new RegExp('(?:^|[^a-z0-9])'+normalize(term).replace(/
 const unique = xs => [...new Set(xs)]
 const risk = /\b(?:led|managed|supervised|founded|invented|won|awarded|certified|expert|fluent|senior|interned|employed|promoted|increased|decreased|reduced|improved|outperformed|production[- ]grade|deployed|published|accepted|presented|patented|first[- ]author|second[- ]author|third[- ]author|sole[- ]author|principal investigator|worked at|worked for|internship at)\b/gi
 const technologies = /(?:^|[^a-z0-9])(aws|kubernetes|k8s|azure|gcp|tensorflow|pytorch|docker|spark|airflow|tableau|power bi|python|java|javascript|typescript|c\+\+|c#|node\.js|django|flask|fastapi|react|vue|angular|redis|kafka|mongodb|mysql|sql|postgresql|pandas|numpy|opencv|scikit-learn|transformers|cuda|hugging face|matlab|keras|langchain|rust|swift|kotlin|linux|php|laravel|git|github|graphql|spring boot|go programming|excel|sagemaker|terraform|databricks)(?=$|[^a-z0-9])/gi
-const gradeOK = r => r && ['A','B'].includes(r.grade) && String(r.source||'').trim()
+const gradeOK = r => r && ['A','B'].includes(r.grade) && String(r.source||'').trim() && r.published!==false && r.kind!=='proposal'
 const filler = /\b(?:highly motivated|hard[- ]working|passionate student|seeking a challenging|excellent communication|results[- ]driven|team player|go-getter|self[- ]starter|fast learner|detail[- ]oriented|dynamic individual)\b/i
 const structural = new Set(['education','skills','summary','profile','interests'])
 const prose = e => (e.bullets||[]).filter(b=>String(b).trim())

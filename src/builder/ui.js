@@ -7,7 +7,7 @@ import {benchmarks} from './benchmarks.js'
 
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const tracks={auto:'Detect from posting',research:'Research internship',ml:'AI / ML engineering',software:'Software engineering'}
+const tracks={auto:'Detect from posting',research:'Research internship',ml:'AI / ML engineering',software:'Software engineering',data:'Data Analyst internship'}
 const themes={academic:'Modern Academic',technical:'Technical Professional',minimal:'Minimal ATS'}
 const options=(map,value)=>Object.entries(map).map(([k,v])=>`<option value="${esc(k)}" ${k===String(value)?'selected':''}>${esc(v)}</option>`).join('')
 const tag=(s,c='')=>`<span class="tag3 ${c}">${esc(s)}</span>`
@@ -74,7 +74,7 @@ function profilePage(index=0){
  ${owner?Object.entries(p).filter(([k])=>!['email','phone'].includes(k)).map(([k,v])=>`<label>${esc(k)}<input data-person="${k}" value="${esc(Array.isArray(v)?v.join(', '):v)}"></label>`).join('')+entryInputs(p):'<p>Sign in through the <a href="/admin">owner dashboard</a> to maintain evidence and save private contact details.</p>'}
  <label>Evidence record<select id="record">${base.records.map((v,i)=>`<option value="${i}" ${index===i?'selected':''}>${v.grade} · ${esc(v.title)}</option>`).join('')}</select></label>
  ${owner?['title','kind','status','year','source','category','skills','bullets','grade'].map(k=>`<label>${k}<textarea rows="${k==='bullets'?5:1}" data-record="${k}">${esc(Array.isArray(r[k])?r[k].join(k==='bullets'?'\n':', '):r[k])}</textarea></label>`).join('')+'<button id="revision">Save a new version</button>':`<h3>${esc(r.title)}</h3>${tag(r.grade)} ${esc(r.status)}${list(r.bullets)}<p>${r.skills.map(t=>tag(t)).join(' ')}</p>${source(r)}`}
- </div><div class="card3"><h2>Evidence policy</h2><p>A · Documented and ready<br>B · Use the stated qualifications<br>C · Needs confirmation<br>D · Excluded</p><p>Interests are never counted as skills. New or changed portfolio entries require review. Save one record at a time. Separate skills, tracks and links with commas. Use one bullet per line.</p><p>Available tracks are research, ml and software. Saved applications preserve their evidence and document versions.</p></div></div>`)
+ </div><div class="card3"><h2>Evidence policy</h2><p>A · Documented and ready<br>B · Use the stated qualifications<br>C · Needs confirmation<br>D · Excluded</p><p>Interests are never counted as skills. New or changed portfolio entries require review. Save one record at a time. Separate skills, tracks and links with commas. Use one bullet per line.</p><p>Available tracks are research, ml, software and data. Saved applications preserve their evidence and document versions.</p></div></div>`)
  $('#record').onchange=ev=>profilePage(Number(ev.target.value))
  bind('#back3',vacancy)
  bind('#revision',async()=>{
@@ -82,7 +82,7 @@ function profilePage(index=0){
   const split=v=>v.split(',').map(x=>x.trim()).filter(Boolean)
   document.querySelectorAll('[data-person]').forEach(el=>{const k=el.dataset.person;profile[k]=k==='links'?split(el.value):el.value.trim()})
   document.querySelectorAll('[data-record]').forEach(el=>{const k=el.dataset.record;record[k]=k==='bullets'?el.value.split('\n').filter(Boolean):['skills','category'].includes(k)?split(el.value):el.value.trim()})
-  if(!/^[ABCD]$/.test(record.grade)||!record.source||!record.title||!record.status||!record.category.every(v=>['research','ml','software'].includes(v))||!record.category.length||!['project','paper','teaching','dataset','certificate','award','manuscript','proposal','skill','education','interest'].includes(record.kind))throw Error('Check the grade, source, title, status, type and tracks.')
+  if(!/^[ABCD]$/.test(record.grade)||!record.source||!record.title||!record.status||!record.category.every(v=>['research','ml','software','data'].includes(v))||!record.category.length||!['project','paper','teaching','dataset','certificate','award','manuscript','proposal','skill','education','interest'].includes(record.kind))throw Error('Check the grade, source, title, status, type and tracks.')
   if(profile.links.some(x=>!x.startsWith('https://')||/researchgate/i.test(x)))throw Error('Use HTTPS professional links without ResearchGate.')
   const overrides={...base.overrides,[r.id]:{basis:JSON.stringify(live.records.find(v=>v.id===r.id)),record}}
   await save('profile',{profile,overrides},owner)
@@ -92,7 +92,7 @@ function profilePage(index=0){
 
 function selection(){
  const {analysis:a,ranked:r,selected}=s
- const valid=x=>['A','B'].includes(x.grade)&&!['proposal','education'].includes(x.kind)
+ const valid=x=>['A','B'].includes(x.grade)&&String(x.source||'').trim()&&x.published!==false&&!['proposal','education'].includes(x.kind)
  const matches=r.matches
  const groups=['strong','partial','missing']
  const choices=[...r.candidates].sort((x,y)=>Number(selected.includes(y.id))-Number(selected.includes(x.id)))
@@ -113,7 +113,7 @@ function selection(){
   if(!s.selected.length)throw Error('Choose at least one relevant item.')
   if(s.doc&&!confirm('Regenerate the document from selected evidence? This replaces unsaved edits.'))return
   status('Writing sections and measuring page breaks…')
-  last=await draft(s,s.doc?.template||({research:'academic',ml:'technical',software:'minimal'}[a.category]),s.doc?.length||1)
+  last=await draft(s,s.doc?.template||({research:'academic',ml:'technical',software:'minimal',data:'technical'}[a.category]),s.doc?.length||1)
   dirty=false;editor()
  })
 }

@@ -9,7 +9,8 @@ const sections={
 const sequences={
  research:['summary','education','papers','research','dataset','manuscript','skills','interests','awards','certificate','teaching'],
  ml:['summary','skills','projects','dataset','papers','manuscript','education','awards','certificate','teaching','interests'],
- software:['summary','skills','projects','education','certificate','awards','teaching','papers','dataset','manuscript','interests']
+ software:['summary','skills','projects','education','certificate','awards','teaching','papers','dataset','manuscript','interests'],
+ data:['summary','skills','dataset','projects','education','certificate','papers','awards']
 }
 const intro={
  f11:'Presented first-author research on regional power shortages in Bangladesh, using SHAP to explain severity predictions.',
@@ -25,12 +26,12 @@ const intro={
 }
 const key=x=>x.id[0]+x.id.slice(-2)
 export function write(analysis,ranked,selectedIds,profile){
- const chosen=ranked.candidates.filter(x=>selectedIds.includes(x.id)&&['A','B'].includes(x.grade)&&x.source&&x.kind!=='proposal')
+ const chosen=ranked.candidates.filter(x=>selectedIds.includes(x.id)&&['A','B'].includes(x.grade)&&String(x.source||'').trim()&&x.published!==false&&!['proposal','education'].includes(x.kind))
  const track=analysis.category, groups={}
  const add=(section,id,title,meta,bullets,sourceIds=[id])=>(groups[section]??=[]).push({id,title,meta,bullets,sourceIds})
  add('education','degree',profile.university,profile.degree+' | Expected '+profile.graduation+' | CGPA '+profile.cgpa,[])
  const work=chosen.filter(x=>['paper','dataset','project','teaching','manuscript'].includes(x.kind))
- const primary=work.find(x=>track==='research'?x.kind==='paper':x.kind==='project')||work[0]
+ const primary=work.find(x=>track==='research'?x.kind==='paper':track==='data'?x.kind==='dataset':x.kind==='project')||work[0]
  if(primary){
   const focus=selectedSkills(analysis,work).filter(x=>ranked.matches.some(m=>m.name.toLowerCase()===x.toLowerCase()&&m.state==='strong')).slice(0,2)
   const lead='Computer science and engineering undergraduate'+(focus.length?' with project experience in '+focus.map(x=>/^(Machine learning|Computer vision|Deep learning|Model evaluation|Data analysis|Image classification|Natural language processing|Data engineering|Data preparation|Explainable AI)$/.test(x)?x[0].toLowerCase()+x.slice(1):x).join(' and '):'')+'.'

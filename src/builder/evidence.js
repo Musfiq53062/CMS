@@ -1,5 +1,5 @@
 // Provenance-locked interpretations of the live records. Never promote an unreviewed item.
-const all = ['research', 'ml', 'software']
+const all = ['research', 'ml', 'software', 'data']
 const science = ['research', 'ml']
 const engineering = ['software']
 const publicSite = 'https://cms-musfiq53062.vercel.app'
@@ -187,6 +187,8 @@ export function evidence(items=[],folioProfile={}){
   }
   const records=[]
   function add(id,title,record){records.push({id,title,...record})}
+  // Only records with demonstrated data extraction, analysis or SQL work belong in this lane.
+  const dataKeys=new Set(['f13','f14','b21','b25','b26','b27','c10'])
   const list=items.filter(x=>x.published===true)
   for(const row of list){
     const key=row.id.slice(0,1)+row.id.slice(-2)
@@ -196,11 +198,11 @@ export function evidence(items=[],folioProfile={}){
       continue
     }
     const doc=reviewed[key]
-    add(row.id,row.title,{...doc,category:[...doc.category],skills:[...doc.skills],bullets:[...doc.bullets],source:doc.source||source})
+    add(row.id,row.title,{...doc,category:[...doc.category,...(dataKeys.has(key)?['data']:[])],skills:[...doc.skills],bullets:[...doc.bullets],source:doc.source||source})
   }
   add('degree',profile.degree,entry('education','Expected graduation in 2027','A',all,5,'Computer science',['CGPA 3.93/4.00 at American International University–Bangladesh.'],'2027',cv))
   for(const [id,regex,title,kind,year,bullet] of qualifications){
-    if(regex.test(folioProfile.honors||''))add(id,title,entry(kind,id==='sql'?'Certificate of accomplishment':kind==='award'?'Academic distinction':'Participation','B',id==='sql'?['software','ml']:all,id==='deans'?4:id==='sql'?3:2,id==='sql'?'SQL':'',[bullet],year,about))
+    if(regex.test(folioProfile.honors||''))add(id,title,entry(kind,id==='sql'?'Certificate of accomplishment':kind==='award'?'Academic distinction':'Participation','B',id==='sql'?['software','ml','data']:all,id==='deans'?4:id==='sql'?3:2,id==='sql'?'SQL':'',[bullet],year,about))
   }
   if(folioProfile.teaching){
     const ok=folioProfile.teaching==='Over roughly three years of private and peer tutoring, I’ve taught school mathematics, science and ICT, and helped university students work through programming, data structures, databases and algorithms.'
@@ -218,4 +220,3 @@ export function evidence(items=[],folioProfile={}){
   add('unverified-employment','Prior professional internships',entry('project','No documented employment record','D',all,1,'',[],'','Portfolio audit'))
   return {profile,records}
 }
-
