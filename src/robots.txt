@@ -1,5 +1,3 @@
 User-agent: *
-Disallow: /admin
-Disallow: /demo
-Disallow: /resume
+Allow: /
 Sitemap: https://cms-musfiq53062.vercel.app/sitemap.xml

@@ -320,7 +320,24 @@ async function start(){
  }
  }
  if(!demo&&route==='resume')profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
- items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
+ let publicSections,publicRenderer;
+ const publicRedesign=!demo&&!admin&&route!=='resume';
+ if(publicRedesign){
+  page.classList.add('portfolio-redesign');
+  const cssPromise=new Promise(resolve=>{
+   let css=document.querySelector('link[href="/portfolio-redesign.css"]');
+   if(css?.sheet){resolve();return;}
+   if(!css){css=document.createElement('link');css.rel='stylesheet';css.href='/portfolio-redesign.css';document.head.append(css)}
+   css.addEventListener('load',resolve,{once:true});css.addEventListener('error',resolve,{once:true});
+   setTimeout(resolve,3000);
+  });
+  [items,publicSections,publicRenderer]=await Promise.all([
+   api(table+'?order=created_at.desc&published=eq.true'),
+   api('/rest/v1/folio_sections?published=eq.true&verified=eq.true&order=sort_order.asc'),
+   import('./portfolio-redesign.js'),
+   cssPromise
+  ]);
+ }else items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
  if(!demo&&!admin)items=publicModel(items).items
  if(!demo&&route==='resume'){
   const {mount}=await import('/builder/ui.js')
@@ -343,10 +360,8 @@ async function start(){
  }
  else if(demo)publicView();
  else {
-  const sections = await api('/rest/v1/folio_sections?published=eq.true&verified=eq.true&order=sort_order.asc');
-  const {mountPortfolio}=await import('./portfolio-redesign.js');
-  const css=document.createElement('link'); css.rel='stylesheet'; css.href='/portfolio-redesign.css'; document.head.append(css);
-  const model=publicModel(items, sections);
+  const {mountPortfolio}=publicRenderer;
+  const model=publicModel(items, publicSections);
   page.removeAttribute('aria-live');
   return mountPortfolio(page, {
    items:model.items, sections:model.sections, profile:null,
