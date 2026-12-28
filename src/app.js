@@ -1,5 +1,6 @@
 import {datasetID,selectPublicItems} from './portfolio-policy.js'
 import {publicModel} from './portfolio-model.js'
+import {environmentPath} from './portfolio-environment.js'
 
 const page=document.querySelector('#page')
 const demo=/^\/demo(\/|$)/.test(location.pathname), base=demo?'/demo':''
@@ -15,18 +16,26 @@ const samples=[
  {id:'map',kind:'projects',label:'Python · GIS',title:'Neighborhood shade atlas',body:'An interactive map of shaded walking routes between public parks.',published:true},
  {id:'draft',kind:'projects',label:'Sensors',title:'Garden weather log',body:'A small temperature logger for school gardens.',published:false}]
 let items=[], token=admin&&!demo?sessionStorage.folioToken:''
-async function api(path,method='GET',data){
- const headers={apikey:config.key}
+async function api(path,method='GET',data,{headers:extraHeaders={}}={}){
+ path=environmentPath(path,config.stage===true)
+ const headers={apikey:config.key,...extraHeaders}
  if(token)headers.Authorization='Bearer '+token
  if(data)headers['Content-Type']=data instanceof File?data.type:'application/json'
  const r=await fetch(config.url+path,{method,headers,body:data instanceof File?data:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
- if(!r.ok)throw Error(path.startsWith('/auth')?'Sign-in failed. Check your verified account and password.':'Request failed ('+r.status+'). Check access and try again.')
+ if(!r.ok){
+  if(r.status===401&&token&&!path.startsWith('/auth')){delete sessionStorage.folioToken;token='';throw Error('Your session expired. Open Admin sign-in again before retrying.')}
+  throw Error(path.startsWith('/auth')?'Sign-in failed. Check your verified account and password.':'Request failed ('+r.status+'). Check access and try again.')
+ }
  if(path.startsWith('/storage')&&method==='GET')return r.blob()
  const s=await r.text()
  return s?JSON.parse(s):null
 }
 const table='/rest/v1/folio_items'
 function layout(html,title,manage=false){
+ if(admin&&!demo&&!manage){
+  page.classList.add('portfolio-admin-auth');
+  if(!document.querySelector('link[href="/portfolio-admin.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/portfolio-admin.css';document.head.append(css)}
+ }
  document.title=title+' · '+name
  if(admin||demo){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
  const links=manage?['admin','admin/publications','admin/projects','']:['','publications','projects','about']
@@ -310,7 +319,7 @@ async function start(){
  catch{delete sessionStorage.folioToken;token='';return sub==='register'?registration():login('Please sign in again.')}
  }
  }
- if(!demo&&(admin||route==='resume'))profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
+ if(!demo&&route==='resume')profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
  items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
  if(!demo&&!admin)items=publicModel(items).items
  if(!demo&&route==='resume'){
@@ -318,13 +327,27 @@ async function start(){
   return mount(items.filter(x=>x.published),profile,shell)
  }
  if(admin&&sub==='register')return go('/admin')
- if(admin)dashboard();
+ if(admin&&demo)dashboard();
+ else if(admin){
+  const [sections,messages,audit]=await Promise.all([
+   api('/rest/v1/folio_sections?order=sort_order.asc'),
+   api('/rest/v1/folio_contact_messages?order=created_at.desc&limit=200'),
+   api('/rest/v1/folio_audit_log?select=id,table_name,record_id,action,created_at&order=created_at.desc&limit=100')
+  ]);
+  const {mountAdmin}=await import('./portfolio-admin.js');
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/portfolio-admin.css';document.head.append(css);
+  page.removeAttribute('aria-live');
+  return mountAdmin(page,{api,items,sections,messages,audit,logout:async()=>{
+   await api('/auth/v1/logout','POST').catch(()=>{});delete sessionStorage.folioToken;token='';go('/admin');
+  }},sub,id);
+ }
  else if(demo)publicView();
  else {
   const sections = await api('/rest/v1/folio_sections?published=eq.true&verified=eq.true&order=sort_order.asc');
   const {mountPortfolio}=await import('./portfolio-redesign.js');
   const css=document.createElement('link'); css.rel='stylesheet'; css.href='/portfolio-redesign.css'; document.head.append(css);
   const model=publicModel(items, sections);
+  page.removeAttribute('aria-live');
   return mountPortfolio(page, {
    items:model.items, sections:model.sections, profile:null,
    submitContact: data => api('/rest/v1/rpc/submit_portfolio_message','POST',data),

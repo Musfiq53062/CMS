@@ -35,6 +35,8 @@ function initials(name){const parts=text(name).split(/\s+/).filter(Boolean);retu
 function nameMarkup(name){const parts=text(name).split(/\s+/).filter(Boolean);if(parts.length<2)return f(name||'Portfolio');return f(parts.slice(0,-1).join(' '))+'<br><em>'+f(parts.at(-1))+'</em>'}
 function socialLinks(model){return model.social.map(row=>ext(recordData(row).url,text(row.title)||'Public profile')).filter(Boolean).join('')}
 function cvLink(model){
+ const media=recordData(model.resume).media;
+ if(typeof media==='string' && /^[0-9a-f-]{36}\.pdf$/i.test(media)) return '<button class="pr-button pr-secondary" type="button" data-pr-resume>Download CV <span aria-hidden="true">↓</span></button><span role="status" data-pr-resume-status></span>';
  const url=linkURL(recordData(model.resume).url||model.profile.cv_url)
  return url?`<a class="pr-button pr-secondary" href="${esc(url)}" ${url==='/cv.pdf'?'download':'rel="noopener noreferrer"'}>Download CV <span aria-hidden="true">↓</span></a>`:''
 }
@@ -236,6 +238,16 @@ export function mountPortfolio(root,options={},route='',sub=''){
  const menu=root.querySelector('.pr-menu'),nav=root.querySelector('#pr-nav')
  if(menu&&nav){const close=()=>menu.setAttribute('aria-expanded','false');menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));nav.addEventListener('click',event=>{if(event.target.closest('a'))close()});root.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){close();menu.focus()}})}
  const media=mediaLoader(root,options.getMediaUrl)
+ const resumeButton=root.querySelector('[data-pr-resume]');
+ if(resumeButton)resumeButton.onclick=async()=>{
+  const status=root.querySelector('[data-pr-resume-status]');resumeButton.disabled=true;
+  try{
+   const file=await options.getMediaUrl(recordData(model.resume).media);
+   const href=typeof file==='string'&&file.startsWith('blob:')?file:file instanceof Blob?URL.createObjectURL(file):'';
+   if(!href)throw Error('Resume unavailable');
+   const a=doc.createElement('a');a.href=href;a.download='CV.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);status.textContent='CV downloaded.';
+  }catch{status.textContent='CV unavailable. Please retry.'}finally{resumeButton.disabled=false}
+ };
  bindFilters(root,model,media.hydrateCards);media.hydrateCards();bindContact(root,options.submitContact);bindCitations(root,model);bindActiveNav(root,route)
  if(view.row&&mediaPath(view.row.media)){const slot=root.querySelector('[data-pr-media]');if(slot)void media.hydrate(slot,view.row.media,view.row.title)}
  if(doc?.defaultView&&doc.defaultView.location.hash){const id=doc.defaultView.location.hash.slice(1);if(navItems.some(([key])=>key===id))root.querySelector('#'+id)?.scrollIntoView({block:'start'})}

@@ -1,5 +1,6 @@
+import {environmentPath} from '../portfolio-environment.js'
 const api=async(path,method='GET',data)=>{
- const r=await fetch(config.url+'/rest/v1/'+path,{method,cache:'no-store',headers:{apikey:config.key,Authorization:'Bearer '+sessionStorage.folioToken,'Content-Type':'application/json'},body:data&&JSON.stringify(data)})
+ const r=await fetch(config.url+environmentPath('/rest/v1/'+path,config.stage===true),{method,cache:'no-store',headers:{apikey:config.key,Authorization:'Bearer '+sessionStorage.folioToken,'Content-Type':'application/json'},body:data&&JSON.stringify(data)})
  if(!r.ok)throw Error('Owner session unavailable. Sign in again.')
  return method==='GET'||path.startsWith('rpc')?r.json():null
 }
