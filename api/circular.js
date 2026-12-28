@@ -1,5 +1,6 @@
-// The URL importer only accepts public pages. It never forwards cookies,
-// credentials, request headers, or a URL supplied by an imported document.
+// Remote URL import is owner-only. Public users can still paste/upload job text.
+// Never forward the owner token, cookies, credentials, request headers, or
+// links extracted from an imported document to a remote job page.
 import { resolve4 } from 'node:dns/promises'
 import { BlockList, isIP } from 'node:net'
 import http from 'node:http'
@@ -15,7 +16,8 @@ for (const [base, prefix] of [
 
 const maxBytes = 3 * 1024 * 1024
 class InputError extends Error {}
-const rejectURL = () => { throw new InputError('Use a public HTTP or HTTPS job page with a domain name and no login.') }
+const rejectURL = () => { throw new InputError('Use a public HTTP or HTTPS job page with a domain name and no credentials or secret query parameters.') }
+const credentialParameter=/(?:token|password|passphrase|credential|signature|secret|api[-_]?key|access[-_]?key|x-amz-|x-goog-|session|oauth|bearer|jwt|sso)|^(?:auth|key|sig|code|pwd|sas)$/i
 
 export function publicURL(input) {
   if(typeof input !== 'string' || input.length > 2048) rejectURL()
@@ -26,6 +28,8 @@ export function publicURL(input) {
      isIP(host) || host.length > 253 || !host.includes('.') ||
      !host.split('.').every(s => /^[a-z0-9-]{1,63}$/i.test(s)) ||
      /\.(local|localhost|internal|home|lan|arpa|onion|invalid|test)$/i.test(host)) rejectURL()
+  // Signed or authenticated URLs are not public job listings. Apply to every redirect.
+  if([...url.searchParams.keys()].some(key=>credentialParameter.test(key))) rejectURL()
   url.hash = ''
   return url
 }
@@ -135,18 +139,45 @@ export async function listing(html){
   return visible(main || article || tree)
 }
 
+// Memory-only quota is defense in depth for the verified single-owner endpoint,
+// not a distributed rate-limit guarantee. No token/IP or remote URL is logged.
+const recent=[]
+let active=0
+function takeQuota(now=Date.now()){
+  while(recent.length&&recent[0]<now-60000)recent.shift()
+  if(recent.length>=8||active>=2)return false
+  recent.push(now);active++
+  return true
+}
+export async function ownerAuthorized(authorization,fetcher=fetch){
+  if(typeof authorization!=='string'||!/^Bearer [A-Za-z0-9._~-]{10,8192}$/.test(authorization))return false
+  const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key}=process.env
+  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url||'')||!key?.startsWith('sb_publishable_'))return false
+  try{
+    const response=await fetcher(url+'/rest/v1/rpc/folio_admin',{method:'POST',headers:{apikey:key,authorization,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(5000),redirect:'error'})
+    return response.ok&&await response.json()===true
+  }catch{return false}
+}
+
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
   if(req.method!=='POST')return res.status(405).json({error:'POST required.'})
   const host=req.headers.host
   const expected=(/^localhost(:\d+)?$/.test(host)?'http://':'https://')+host
-  // Some browsers omit Origin for credential-free requests. Require both
-  // same-origin Fetch Metadata and the exact referring host in that case.
-  const sameSite=req.headers.origin ? req.headers.origin===expected :
-    req.headers['sec-fetch-site']==='same-origin' && req.headers.referer?.startsWith(expected+'/')
+  const sameSite=typeof host==='string'&&/^[a-z0-9.:-]+$/i.test(host)&&(req.headers.origin ? req.headers.origin===expected :
+    req.headers['sec-fetch-site']==='same-origin' && req.headers.referer?.startsWith(expected+'/'))
   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'') || !sameSite)
     return res.status(403).json({error:'Import from the résumé builder.'})
+  // Origin and Fetch Metadata are browser safeguards, not authorization.
+  // Reject unauthenticated caller before DNS or remote fetch.
+  if(!await ownerAuthorized(req.headers.authorization))
+    return res.status(403).json({error:'Remote URL imports require the verified owner session. Paste the circular or upload its file instead.'})
+  try{publicURL(req.body?.url)}catch(error){return res.status(422).json({error:error.message})}
+  if(!takeQuota()){
+    res.setHeader('Retry-After','60')
+    return res.status(429).json({error:'Remote import limit reached. Try again in a minute, paste the description or upload its file.'})
+  }
   const controller=new AbortController()
   let timer
   try{
@@ -163,5 +194,5 @@ export default async function handler(req,res){
     return res.status(200).json({text})
   }catch(error){
     return res.status(422).json({error:error instanceof InputError?error.message:'Could not read this public listing. Paste the circular or upload a file.'})
-  }finally{clearTimeout(timer)}
+  }finally{clearTimeout(timer);active--}
 }

@@ -1,3 +1,4 @@
+# Local configuration and outputs
 .env*
 !.env.example
 .vercel/
@@ -10,3 +11,16 @@ node_modules/
 /sample.pdf
 /cv.tex
 /cv.txt
+
+# Private material must never be added to Git.
+private/
+_private/
+supabase/backups/
+supabase/exports/
+**/seed.private.sql
+**/*.private.sql
+*.pem
+*.key
+playwright-report/
+test-results/
+coverage/

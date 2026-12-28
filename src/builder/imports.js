@@ -132,9 +132,13 @@ export async function readFile(file){
 }
 
 export async function readURL(url){
+  // Same-origin endpoint verifies owner role before remote DNS/fetch.
+  // Guest paste and local-file extraction remain available without sign-in.
+  const authorization=sessionStorage.folioToken
+  if(!authorization)throw new Error('Remote URL imports require the verified owner sign-in. Paste the job description or upload its file instead.')
   let response
   try{
-    response=await fetch('/api/circular',{method:'POST',referrerPolicy:'same-origin',headers:{'Content-Type':'application/json'},
+    response=await fetch('/api/circular',{method:'POST',referrerPolicy:'same-origin',headers:{'Content-Type':'application/json',Authorization:'Bearer '+authorization},
       body:JSON.stringify({url:url.trim()}),signal:AbortSignal.timeout(16000),credentials:'omit'})
   }catch{throw new Error('Job page unavailable. Retry or paste the description.')}
   const mime=response.headers.get('content-type')||''

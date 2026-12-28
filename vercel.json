@@ -3,16 +3,32 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/resume",
-      "destination": "/index.html"
-    },
-    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },
     {
-      "source": "/(admin|demo|projects|publications|data|about)(/.*)?",
-      "destination": "/index.html"
+      "source": "/(admin|demo|resume)(/.*)?",
+      "destination": "/_shell/private.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/_shell/projects.html"
+    },
+    {
+      "source": "/publications",
+      "destination": "/_shell/publications.html"
+    },
+    {
+      "source": "/data",
+      "destination": "/_shell/data.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/_shell/about.html"
+    },
+    {
+      "source": "/(projects|publications|data|about)/(.*)",
+      "destination": "/_shell/detail.html"
     }
   ],
   "headers": [
@@ -30,6 +46,61 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' blob: data: https://*.supabase.co; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/(admin|demo|resume)(/.*)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/_shell/private.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "cms-musfiq53062\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/builder/:asset(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
         }
       ]
     }

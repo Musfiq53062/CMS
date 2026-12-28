@@ -1,104 +1,80 @@
-# Portfolio CMS and résumé builder
+# Portfolio CMS · Research & engineering
 
-A research portfolio for Md. Musfiqur Rahman. Visitors can read conference presentations, explore engineering projects and download a CV. The editor manages publication and project entries and can update the homepage introduction, biography, teaching, skills and honors. The dataset is managed from Projects.
+An evidence-led academic and engineering portfolio with a verified-owner CMS, an isolated fictional demo and a browser-based résumé studio. The redesign uses native ES modules, CSS, Vercel and Supabase rather than replacing the existing stack.
 
-## Live demo
+**Production:** [Public portfolio](https://cms-musfiq53062.vercel.app/) · [Résumé studio](https://cms-musfiq53062.vercel.app/resume) · [Owner sign-in](https://cms-musfiq53062.vercel.app/admin) · [Fictional CMS demo](https://cms-musfiq53062.vercel.app/demo/admin).
 
-| Destination | Access |
-| --- | --- |
-| [Public portfolio](https://cms-musfiq53062.vercel.app/) | Public |
-| [Résumé builder](https://cms-musfiq53062.vercel.app/resume) | Match a circular to the public portfolio. No sign-in required. |
-| [Editor dashboard](https://cms-musfiq53062.vercel.app/admin) | Verified owner only. [Register owner account](https://cms-musfiq53062.vercel.app/admin/register). |
-| [Interactive sandbox](https://cms-musfiq53062.vercel.app/demo/admin) | Select **Sign in as demo editor**. No password or production privileges. |
+The redesign is tested for release from an isolated staging deployment. Production cutover is a separately authorized operation; this repository does not imply that the production alias has moved to the redesigned build or that its production migration has been executed.
 
-Create a publication with a short description and attach a small PDF. Check **Published**, save, then choose **View site** and open the new title. Return through **Demo login**, edit a project and clear **Published**. The project disappears from the sample site. Reset demo clears the tab's data. Demo attachments are limited to 2 MB each and share the browser's session storage quota.
+## Product
 
-## Exploring and editing the portfolio
+- Eight responsive homepage sections: overview, about, skills, projects, research, experience, education and contact.
+- Approved project and research archives with complete UUID detail routes, published dataset details and evidence links. Accepted papers and published papers are different categories; drafts, proposals and unverified entries are not public evidence.
+- Verified-owner editor for items, typed portfolio sections, approved media, contact inbox and audit history. Archive/unpublish an item rather than permanently deleting it.
+- Public contact form inserts only through a validated and throttled database RPC. The owner reviews messages privately; the application does not send email automatically.
+- Résumé studio: research, AI/ML, software engineering and data analyst tracks; evidence-backed drafting, manual review, three layouts, and PDF/DOCX/XeLaTeX/TXT export. Local paste and text-based file uploads work without a sign-in; bounded remote URL import and optional AI assistance require verified-owner authorization.
+- Fictional, tab-local CMS demo. It neither reads nor writes the production or staging portfolio database.
 
-The project archive lists published projects with GitHub repository links, using live text search and category filters. Repository-less projects remain editable in the owner dashboard but are omitted from public routes, related work, the résumé selection, and the sitemap. The separately published electricity dataset remains visible. Open a paper or project to read its scope, approach and documented result or current status. Related work connects papers with implementations and data. The line patterns are decorative. Counts are drawn from the published collection.
-
-In the owner editor, use the first line of the description for the archive preview. Leave a blank line between paragraphs. A standalone line beginning with `## ` creates a section heading. Text is escaped before display. A changed source requires a new review for automatic CV selection.
-
-For a fresh installation, apply `supabase/portfolio-descriptions.sql` after the directory seed. It only updates matching originals. Run `node docs/portfolio-check.mjs` with the browser dependencies in the operations guide to check the seeded portfolio on three screen sizes.
-
-## Build a targeted résumé
-
-[Open the studio](https://cms-musfiq53062.vercel.app/resume) and try a sample vacancy. For an application, paste the posting, enter a public HTTPS URL or upload a text-based PDF, DOCX or TXT. Review the extracted role, responsibilities and mandatory and preferred qualifications. Check eligibility, deadlines and any terms that the parser missed.
-
-![Résumé studio](docs/builder.webp)
-
-1. Choose research, AI/ML, software engineering or data analysis, or let the vacancy determine the track. See the [benchmark review](docs/benchmarks.md) for the reasoning behind the templates.
-2. Compare the supporting records and gaps. Adjust the project and publication selection. Academic interests do not establish technical skills. Proposals and unconfirmed claims are excluded.
-3. Choose Modern Academic, Technical Professional or Minimal ATS. Review the summary, edit bullets, reorder sections and check the page budget. Supply your contact details. ResearchGate is excluded from documents.
-4. Check the independent rule-based audit before downloading PDF, Word, XeLaTeX or TXT. Scores describe automated checks. Verify every edited claim, spelling, reading order and final pagination yourself. No score predicts acceptance.
-5. Save an encrypted snapshot in the current browser with a unique passphrase. Losing the passphrase or clearing site data prevents recovery. The signed-in owner can instead save private revisions to Supabase and edit the master CV profile from the dashboard.
-
-## Screenshots
-
-Captured in Chromium on the live deployment. Editor views use the fictional demo account.
-
-![Public homepage](docs/home.webp)
-
-| Publications | Projects |
-| --- | --- |
-| ![Publications](docs/publications.webp) | ![Projects](docs/projects.webp) |
-| ![Publication management](docs/manage-publications.webp) | ![Project management](docs/manage-projects.webp) |
-
-![Dataset detail](docs/dataset.webp)
-
-![Demo dashboard](docs/dashboard.webp)
-
-<details><summary>Mobile and tablet layouts</summary>
-
-<img src="docs/mobile.webp" width="290" alt="Phone homepage">
-<img src="docs/tablet.webp" width="480" alt="Tablet homepage">
-
-</details>
-
-## Stack and architecture
-
-HTML, responsive CSS, JavaScript and Canvas run in the browser. Node.js and esbuild bundle the studio. Vercel functions handle the sitemap, public URL imports and optional owner-only AI. PDF.js extracts text. pdf-lib, fontkit and docx generate downloads. Supabase supplies PostgreSQL, PostgREST, Auth and private object storage.
+## Architecture
 
 ```mermaid
-flowchart TD
-  Visitor[Visitor] --> App[Vercel portfolio]
-  Owner[Editor] --> Login[Supabase Auth]
-  Login -->|Session| UI[CMS]
-  UI -->|Owner check and CRUD| DB[Postgres with RLS]
-  App -->|Published entries| DB
-  App -->|Published files| Files[Private storage]
-  UI -->|PDF and images| Files
-  Files -->|Visibility policy| DB
-  Map[Sitemap function] -->|Published URLs| DB
-  Demo[Demo editor] --> Tab[Session storage]
-  Tab --> Preview[Demo portfolio]
-  DB -->|Published entries| Matcher[Evidence and vacancy analysis]
-  Circular[Job circular] --> Matcher
-  Matcher --> Writer[Track-specific writer]
-  Writer --> Audit[Evidence and layout checks]
-  Audit --> Exports[Local résumé exports]
+flowchart LR
+ Visitor[Public visitor] --> Static[Vercel static UI]
+ Owner[Verified owner] --> Auth[Supabase Auth]
+ Auth --> Admin[Owner editor]
+ Static --> Approved[Approved public projection]
+ Admin --> RLS[PostgreSQL RLS and guarded RPCs]
+ RLS --> Private[Records, contact inbox, audit, CV history]
+ Approved --> RLS
+ Static -->|Contact RPC only| RLS
+ RLS --> Objects[Private object storage]
+ Studio[Résumé studio] --> Local[Local evidence review and exports]
+ Studio -->|Owner-only optional| API[Bounded import and AI functions]
+ Preview[Isolated preview] --> Mirror[Stage-only tables, RPC and storage]
 ```
 
-The frontend requests a fresh list on page load. Published entries have permanent UUID routes. The database checks the signed-in user's confirmed email against a private allowlist. Only the publishable key is embedded in the build. Sign out when finished. Expired sessions require a fresh login.
+- **Public:** `src/portfolio-model.js`, `src/portfolio-redesign.js`, responsive styles and public-safe routes.
+- **Owner:** `src/portfolio-admin.js`, shared authenticated transport, validated structured record editors.
+- **Studio:** `src/builder/`, lazy-loaded layout/export engines and local document extraction; optional server endpoints under `api/`.
+- **Data:** `supabase/migrations/` preserves schema chronology; `supabase/staging/` defines the independently named staging mirror; `supabase/release/` contains the reviewed private-backup and reconciliation SQL. No current personal-data seed drives the site.
+- **Verification:** `tests/` runs Node and isolated PGlite schema checks; `scripts/browser-smoke.mjs` exercises the fixture build across seven widths. CI has no live credentials or production database writes.
 
-## Installation and database setup
+## Develop and test safely
 
-1. Use Node.js 24 and npm. Run `git clone https://github.com/Musfiq53062/CMS.git` then `cd CMS` and `npm ci`. Run `npm test` for the local matching and export tests.
-2. For a new Supabase project, run all files in `supabase/migrations/` in filename order once in the SQL editor. Run `supabase/seed.sql` followed by `supabase/directory.sql` for the portfolio records. Use the seed only on a new project. It updates several fixed portfolio entries. The deployed project already has this data. Never rerun the schema on that project.
-3. Use a dedicated Supabase Auth project with email confirmation enabled. The owner registration trigger rejects other signup addresses. Before opening /admin/register, set the owner in the SQL editor using the email you control. This is already configured for the original production owner.
+Use Node.js 24 and npm.
 
-```sql
-insert into folio_private.owners(email) values (lower('owner@example.org'))
-on conflict do nothing;
+```sh
+npm ci
+npm test
+PORTFOLIO_STAGE_MODE=1 SUPABASE_URL=https://fixture.supabase.co SUPABASE_PUBLISHABLE_KEY=sb_publishable_fixture npm run build
+npx playwright-core install --with-deps chromium
+npm run test:browser
+npm audit --audit-level=high
 ```
 
-4. Copy `.env.example` to `.env.local`. Enter the project URL without a trailing slash and its current sb_publishable_ key. Never use a secret or service-role key. Build with `node --env-file=.env.local build.js`. With variables exported into the shell, `npm run build` also performs syntax checks.
-5. Run `npx vercel dev` from the project root with the local variables configured. Use the address printed by the CLI. Check public browsing, refresh a detail page and sign in through /admin. For an isolated demo, open /demo/admin.
+The fixture values are deliberately nonfunctional. The browser test intercepts requests to the fixture domain and uses synthetic records. It refuses non-fixture builds. For an actual authorized preview, configure the publishable frontend credentials and set `PORTFOLIO_STAGE_MODE=1` in both the build and function environment; use the initialized isolated mirror, not production tables. The clean build output is `dist/`.
 
-## Deployment and maintenance
+Do **not** run legacy seed scripts, replay prior migrations against live production, or sign an owner into an untrusted preview. Stage and production share only the dedicated owner authentication; item/section/profile/contact/audit/CV tables, write RPC and storage bucket are separate. Preview crawling is disabled. See the [Operations guide](docs/OPERATIONS.md) for the exact release transaction and rollback boundaries.
 
-See [Operations](docs/OPERATIONS.md) for Vercel integration, release checks, backups and rollback. [Release notes](CHANGELOG.md) track outstanding gates.
+## Database and privacy
+
+The public projection requires both approved verification and publication. Database grants, RLS, owner checks, metadata validation and storage references enforce this boundary independently of the browser. Profile/contact details, author-confirmation records, approved publication material, attachments, private application versions and current workspace state live in Supabase, not a source seed. The public demo uses synthetic data.
+
+Never commit credentials, personal backups, raw production exports, contact messages or applicant documents. Scoped published links and source-confirmed public summaries may appear in public display code; private records must not. Historical versions of the repository can contain old public display material and removed seed/screenshot files. Removing those files from HEAD does not erase earlier Git commits; no history rewrite has been performed. Existing migration files remain intact for reproducible schema history.
+
+## Documentation
+
+- [Operations and release controls](docs/OPERATIONS.md)
+- [Release readiness and limits](docs/RELEASE-READINESS.md)
+- [Architecture](docs/PORTFOLIO-ARCHITECTURE.md)
+- [Database and staging](docs/PORTFOLIO-DATABASE.md)
+- [Design](docs/PORTFOLIO-DESIGN.md)
+- [Baseline inspection](docs/PORTFOLIO-BASELINE-AUDIT.md)
+- [Résumé benchmark review](docs/benchmarks.md)
+- [Historical changes](CHANGELOG.md)
+
+A readiness check is not a security certification, an ATS acceptance prediction or a production deployment confirmation. Live release checks must be repeated after the separately approved cutover.
 
 ## License
 
-All rights reserved. The source is intended for review. The personal CV and research summaries are included for display on the owner's site. Linked data retains its original licensing. See [LICENSE](LICENSE).
+All rights reserved. See [LICENSE](LICENSE). Linked datasets retain their own licensing terms.

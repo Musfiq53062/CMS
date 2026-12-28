@@ -41,13 +41,13 @@ function vacancy(){
  <div class="workspace3"><div class="card3">
  <div class="bar3"><h2>Job circular</h2><label class="upload3">Upload file<input id="file3" type="file" accept=".pdf,.docx,.txt"></label></div>
  <label>Application track<select id="track">${options(tracks,form.category)}</select></label>
- <label>Public posting URL</label><div class="inline3"><input id="url3" aria-label="Public posting URL" type="url" placeholder="https://…" value="${esc(form.url)}"><button class="light" id="fetch3">Import</button></div>
+ <label>Public posting URL</label><div class="inline3"><input id="url3" aria-label="Public posting URL" type="url" placeholder="https://…" value="${esc(form.url)}"><button class="light" id="fetch3" ${owner?'':'disabled'}>Import</button></div>${owner?'':'<p class="note3">URL import is available to the verified owner. Anyone can paste the vacancy or upload a PDF, DOCX or TXT file.</p>'}
  <label>Job description<textarea id="job" rows="10" maxlength="60000" placeholder="Paste the role, responsibilities, requirements and preferred qualifications…">${esc(form.text)}</textarea></label>
  <div class="bar3"><span class="note3">PDF, DOCX or TXT · 8 MB max</span><button id="analyze">Analyze vacancy →</button></div>
  ${owner?'<label><input type="checkbox" id="ai"> Use configured AI provider for analysis and drafting</label><p>Shares job text and selected evidence with your provider. Contact fields stay separate.</p>':''}
  </div><div><div class="card3 navy3"><small>CANDIDATE</small><h2>${esc(base.profile.name)}</h2><p>${esc(base.profile.degree)} · ${esc(base.profile.graduation)}</p><div class="bar3"><div><b>${base.records.filter(r=>['A','B'].includes(r.grade)).length}</b> sourced records</div><div><b>${esc(base.profile.cgpa.split('/')[0])}</b> CGPA</div></div></div>
  <div class="card3"><small>TRY A SAMPLE VACANCY</small>${Object.entries(samples).map(([k])=>`<button id="ex-${k}" class="sample3">${tracks[k]} <span>↗</span></button>`).join('')}</div>
- <div class="card3">${reportLinks(benchmarks)}<p>${owner?'Private CMS workspace':'Public workspace'} · Files are read in this browser. Importing a URL sends it to the site server.</p></div></div></div>`)
+ <div class="card3">${reportLinks(benchmarks)}<p>${owner?'Private CMS workspace':'Public workspace'} · Files are read in this browser. ${owner?'Importing a URL sends it to the site server.':'Paste or upload a vacancy to begin.'}</p></div></div></div>`)
  $('#job').oninput=()=>form.text=$('#job').value
  $('#url3').oninput=()=>form.url=$('#url3').value
  $('#track').onchange=()=>form.category=$('#track').value

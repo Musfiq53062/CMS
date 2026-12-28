@@ -1,4 +1,6 @@
 import {datasetID,selectPublicItems} from './portfolio-policy.js'
+import {publicModel} from './portfolio-model.js'
+import {environmentPath} from './portfolio-environment.js'
 
 const page=document.querySelector('#page')
 const demo=/^\/demo(\/|$)/.test(location.pathname), base=demo?'/demo':''
@@ -14,18 +16,26 @@ const samples=[
  {id:'map',kind:'projects',label:'Python · GIS',title:'Neighborhood shade atlas',body:'An interactive map of shaded walking routes between public parks.',published:true},
  {id:'draft',kind:'projects',label:'Sensors',title:'Garden weather log',body:'A small temperature logger for school gardens.',published:false}]
 let items=[], token=admin&&!demo?sessionStorage.folioToken:''
-async function api(path,method='GET',data){
- const headers={apikey:config.key}
+async function api(path,method='GET',data,{headers:extraHeaders={}}={}){
+ path=environmentPath(path,config.stage===true)
+ const headers={apikey:config.key,...extraHeaders}
  if(token)headers.Authorization='Bearer '+token
  if(data)headers['Content-Type']=data instanceof File?data.type:'application/json'
- const r=await fetch(config.url+path,{method,headers,body:data instanceof File?data:JSON.stringify(data),cache:'no-store'})
- if(!r.ok)throw Error(path.startsWith('/auth')?'Sign-in failed. Check your verified account and password.':'Request failed ('+r.status+'). Check access and try again.')
+ const r=await fetch(config.url+path,{method,headers,body:data instanceof File?data:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
+ if(!r.ok){
+  if(r.status===401&&token&&!path.startsWith('/auth')){delete sessionStorage.folioToken;token='';throw Error('Your session expired. Open Admin sign-in again before retrying.')}
+  throw Error(path.startsWith('/auth')?'Sign-in failed. Check your verified account and password.':'Request failed ('+r.status+'). Check access and try again.')
+ }
  if(path.startsWith('/storage')&&method==='GET')return r.blob()
  const s=await r.text()
  return s?JSON.parse(s):null
 }
 const table='/rest/v1/folio_items'
 function layout(html,title,manage=false){
+ if(admin&&!demo&&!manage){
+  page.classList.add('portfolio-admin-auth');
+  if(!document.querySelector('link[href="/portfolio-admin.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/portfolio-admin.css';document.head.append(css)}
+ }
  document.title=title+' · '+name
  if(admin||demo){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
  const links=manage?['admin','admin/publications','admin/projects','']:['','publications','projects','about']
@@ -87,11 +97,91 @@ function registration(){
   finally{button.disabled=false}
  }
 }
+// Password recovery is deliberately independent of the normal sessionStorage token.
+// It never installs a recovery session as the administrator's workspace session.
+function recoveryAccessToken(fragment){
+ const fields=new URLSearchParams(String(fragment||'').replace(/^#/,''));
+ if(fields.getAll('type').length!==1||fields.get('type')!=='recovery'||fields.getAll('access_token').length!==1||fields.has('error')||fields.has('error_code'))return '';
+ const access=fields.get('access_token')||'';
+ return access.length<=8192&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(access)?access:'';
+}
+function recoveryRequest(path,method,body,access=''){
+ const headers={apikey:config.key,'Content-Type':'application/json'};
+ if(access)headers.Authorization='Bearer '+access;
+ return fetch(config.url+path,{method,headers,body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+}
+async function recoveryOwner(access){
+ const response=await recoveryRequest('/rest/v1/rpc/folio_admin','POST',{},access);
+ return response.ok&&await response.json()===true;
+}
+async function releaseRecoverySession(access){
+ if(access)await recoveryRequest('/auth/v1/logout?scope=local','POST',{},access).catch(()=>{});
+}
+function forgotPassword(){
+ layout(`<section class="panel enroll"><small>Portfolio CMS · Account recovery</small><h2>Forgot your password?</h2>
+ <p>Enter the email address used for the verified administrator account. You will choose a new password after opening the recovery link.</p>
+ <form method="post" class="recovery-form"><label>Account email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+ <output role="status"></output><div class="buttons"><button type="submit">Send reset link</button><a href="/admin">Back to sign in</a></div></form></section>`,'Password recovery');
+ const form=document.querySelector('.recovery-form'),status=form.querySelector('output'),button=form.querySelector('button');
+ form.onsubmit=async event=>{
+  event.preventDefault();if(button.disabled)return;
+  const email=String(new FormData(form).get('email')||'').trim().toLowerCase();
+  if(!email||email.length>254){status.textContent='Enter a valid email address.';return;}
+  button.disabled=true;status.textContent='Requesting a reset link…';
+  try{
+   // Use Supabase's implicit recovery flow for this browser-only frontend. The
+   // redirect is fixed to this deployment's dedicated reset route.
+   await recoveryRequest('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/admin/reset-password'),'POST',{email});
+   form.reset();status.textContent='If this email is eligible for recovery, a reset link will arrive shortly. Check your inbox and spam folder. If nothing arrives, wait a few minutes before trying again.';
+  }catch{status.textContent='Unable to reach the recovery service. Please try again later.';}
+  finally{button.disabled=false;}
+ };
+}
+function resetUnavailable(){
+ layout(`<section class="panel enroll"><small>Portfolio CMS · Account recovery</small><h2>Recovery link unavailable</h2><p>This link is missing, invalid, expired, or cannot access the administrator account. Request a new link and open it in this browser.</p><div class="buttons"><a class="btn" href="/admin/forgot-password">Request a new link</a><a href="/admin">Back to sign in</a></div></section>`,'Recovery link unavailable');
+}
+async function resetPassword(){
+ // Remove all fragments and query parameters before any request or rendering.
+ // In particular, discard refresh_token rather than preserving it anywhere.
+ let access=recoveryAccessToken(location.hash);
+ history.replaceState(null,'','/admin/reset-password');
+ token='';delete sessionStorage.folioToken;
+ if(!access)return resetUnavailable();
+ try{if(!await recoveryOwner(access)){access='';return resetUnavailable()}}catch{access='';return resetUnavailable()}
+ layout(`<section class="panel enroll"><small>Portfolio CMS · Account recovery</small><h2>Choose a new password</h2><p>Use a unique password with at least 12 characters. Your recovery session will not sign you into the workspace.</p>
+ <form class="recovery-form" method="post"><label>New password<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+ <label>Confirm new password<input type="password" name="repeat" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+ <output role="status"></output><div class="buttons"><button type="submit">Update password</button><a href="/admin/forgot-password" data-cancel-recovery>Cancel</a></div></form></section>`,'Reset password');
+ const form=document.querySelector('.recovery-form'),button=form.querySelector('button'),status=form.querySelector('output');
+ form.querySelector('[data-cancel-recovery]').onclick=async event=>{
+  event.preventDefault();if(button.disabled)return;button.disabled=true;
+  const current=access;access='';form.reset();await releaseRecoverySession(current);go('/admin/forgot-password');
+ };
+ form.onsubmit=async event=>{
+  event.preventDefault();if(button.disabled)return;
+  const {password,repeat}=Object.fromEntries(new FormData(form));
+  if(typeof password!=='string'||password.length<12||password.length>128||password!==repeat){status.textContent='Enter matching passwords of 12–128 characters.';return;}
+  if(!access)return resetUnavailable();
+  button.disabled=true;status.textContent='Updating password…';
+  try{
+   if(!await recoveryOwner(access)){access='';form.reset();return resetUnavailable();}
+   const response=await recoveryRequest('/auth/v1/user','PUT',{password},access);
+   if(!response.ok){
+    if([401,403].includes(response.status)){access='';form.reset();return resetUnavailable();}
+    status.textContent='Password was not updated. Choose a different strong password or request a new recovery link.';return;
+   }
+   const current=access;access='';form.reset();
+   await releaseRecoverySession(current);
+   layout(`<section class="panel enroll"><small>Portfolio CMS · Account recovery</small><h2>Password updated</h2><p>Sign in again with your new password. The recovery session has been discarded.</p><a class="btn" href="/admin">Go to sign in →</a></section>`,'Password updated');
+  }catch{status.textContent='Could not confirm the password update. Try signing in with the new password or request a fresh recovery link.';}
+  finally{button.disabled=false;}
+ };
+}
 function login(msg=''){
  layout(`<section class="panel"><small>${demo?'Demo workspace':'Portfolio CMS'}</small><h2>Editor sign in</h2>
  <p>${demo?'Try creating a publication, attaching a PDF or editing a project. Use View site to check published changes. Demo files stay in this tab.':'Access is restricted to the verified portfolio administrator.'}</p>
  <form>${demo?'':'<label>Email<input required type="email" autocomplete="username" name="email"></label><label>Password<input required type="password" autocomplete="current-password" name="password"></label>'}
- <div class="buttons"><button>${demo?'Sign in as demo editor':'Sign in'}</button>${demo?a('/','Browse sample site'):a('/demo/admin','Try the demo')}</div></form><p role="status">${e(msg)}</p>${demo?'':'<div class="join">First visit? <a href="/admin/register">Register owner account →</a></div>'}</section>`,'Sign in')
+ <div class="buttons"><button>${demo?'Sign in as demo editor':'Sign in'}</button>${demo?a('/','Browse sample site'):a('/demo/admin','Try the demo')}</div></form><p role="status">${e(msg)}</p>${demo?'':'<div class="join"><a href="/admin/forgot-password">Forgot password?</a><br>First visit? <a href="/admin/register">Register owner account →</a></div>'}</section>`,'Sign in')
  document.querySelector('form').onsubmit=async ev=>{
  ev.preventDefault()
  try{
@@ -297,6 +387,8 @@ function dashboard(){
 }
 async function start(){
  if(admin){
+ if(!demo&&sub==='reset-password')return resetPassword();
+ if(!demo&&sub==='forgot-password'){if(location.search||location.hash)history.replaceState(null,'','/admin/forgot-password');return forgotPassword();}
  if(!demo&&sub==='register'&&!token)return registration()
  if(!demo&&!token&&(location.search||location.hash)){
   const failed=new URLSearchParams(location.search).has('error')||location.hash.includes('error=')
@@ -309,15 +401,56 @@ async function start(){
  catch{delete sessionStorage.folioToken;token='';return sub==='register'?registration():login('Please sign in again.')}
  }
  }
- if(!demo)profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
- items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
- if(!demo&&!admin)items=selectPublicItems(items)
+ if(!demo&&route==='resume')profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
+ let publicSections,publicRenderer;
+ const publicRedesign=!demo&&!admin&&route!=='resume';
+ if(publicRedesign){
+  page.classList.add('portfolio-redesign');
+  const cssPromise=new Promise(resolve=>{
+   let css=document.querySelector('link[href="/portfolio-redesign.css"]');
+   if(css?.sheet){resolve();return;}
+   if(!css){css=document.createElement('link');css.rel='stylesheet';css.href='/portfolio-redesign.css';document.head.append(css)}
+   css.addEventListener('load',resolve,{once:true});css.addEventListener('error',resolve,{once:true});
+   setTimeout(resolve,3000);
+  });
+  [items,publicSections,publicRenderer]=await Promise.all([
+   api(table+'?order=created_at.desc&published=eq.true'),
+   api('/rest/v1/folio_sections?published=eq.true&verified=eq.true&order=sort_order.asc'),
+   import('./portfolio-redesign.js'),
+   cssPromise
+  ]);
+ }else items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
+ if(!demo&&!admin)items=publicModel(items).items
  if(!demo&&route==='resume'){
   const {mount}=await import('/builder/ui.js')
   return mount(items.filter(x=>x.published),profile,shell)
  }
  if(admin&&sub==='register')return go('/admin')
- if(admin)dashboard();else publicView()
+ if(admin&&demo)dashboard();
+ else if(admin){
+  const [sections,messages,audit]=await Promise.all([
+   api('/rest/v1/folio_sections?order=sort_order.asc'),
+   api('/rest/v1/folio_contact_messages?order=created_at.desc&limit=200'),
+   api('/rest/v1/folio_audit_log?select=id,table_name,record_id,action,created_at&order=created_at.desc&limit=100')
+  ]);
+  const {mountAdmin}=await import('./portfolio-admin.js');
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/portfolio-admin.css';document.head.append(css);
+  page.removeAttribute('aria-live');
+  return mountAdmin(page,{api,items,sections,messages,audit,logout:async()=>{
+   await api('/auth/v1/logout','POST').catch(()=>{});delete sessionStorage.folioToken;token='';go('/admin');
+  }},sub,id);
+ }
+ else if(demo)publicView();
+ else {
+  const {mountPortfolio}=publicRenderer;
+  const model=publicModel(items, publicSections);
+  page.removeAttribute('aria-live');
+  return mountPortfolio(page, {
+   items:model.items, sections:model.sections, profile:null,
+   submitContact: data => api('/rest/v1/rpc/submit_portfolio_message','POST',data),
+   getMediaUrl: async media => URL.createObjectURL(await api('/storage/v1/object/authenticated/folio-files/'+encodeURIComponent(media)))
+  }, route, sub);
+ }
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 start().catch(err=>layout('<h2>Unable to load content</h2><p>'+e(err.message)+'</p><a href="/demo/admin">Open the independent demo</a>','Connection error'))
