@@ -55,6 +55,12 @@ Import only owner-reviewed content directly into the stage tables using private 
 - The Vercel alias can return to the previous healthy deployment independently, but that alone does not restore earlier database policies/schema. Confirm frontend/schema compatibility before restoring an alias. If compatibility cannot be established, keep an explicit maintenance state and ask the owner to review the recovery plan.
 - Never download the raw database snapshot to a public repository or include its contents in support logs. Obtain explicit authorization before making irreversible changes. Historical Git versions can retain removed public display material; removal from HEAD does not change old commits.
 
+## Owner password recovery
+
+The editor sign-in provides **Forgot password?**. Before enabling a new protected preview, add its exact HTTPS origin + `/admin/reset-password` to the Portfolio Supabase Auth URL Configuration redirect allowlist; do not add a broad wildcard. Ensure the canonical production reset callback is also listed before production release.
+
+Use the verified owner's email and follow the reset email. Recovery links are single-purpose; the browser immediately removes the token from the URL, never persists it, verifies the owner RPC before updating the password, and ends the recovery session. The owner chooses a unique password and signs in again. Staging and production share the same Auth account, so resetting the password changes the account itself. Never request or record the password in chat or source files.
+
 ## Routine CMS use
 
 - Verify source, title, author role, status, date and link before marking a paper/record verified and published. An accepted paper does not become published until publication is documented. Use typed metadata and approved image/PDF media.

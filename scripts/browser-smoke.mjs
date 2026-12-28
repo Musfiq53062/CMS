@@ -36,7 +36,7 @@ try{
   assert.equal(errors.length,0,errors.join('; '));checked++;
   if(width===390){
    await page.locator('.pr-menu').click();assert.equal(await page.locator('.pr-menu').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('.pr-menu').getAttribute('aria-expanded'),'false');
-   for(const [path,expected] of [['/projects','Fixture software'],['/projects/project','Fixture software'],['/publications','Fixture research'],['/publications/paper','Fixture research'],['/data','Fixture dataset'],['/data/dataset','Fixture dataset'],['/publications/draft','Entry unavailable'],['/admin','Editor sign in']]){
+   for(const [path,expected] of [['/projects','Fixture software'],['/projects/project','Fixture software'],['/publications','Fixture research'],['/publications/paper','Fixture research'],['/data','Fixture dataset'],['/data/dataset','Fixture dataset'],['/publications/draft','Entry unavailable'],['/admin','Editor sign in'],['/admin/forgot-password','Forgot your password?'],['/admin/reset-password','Recovery link unavailable']]){
     await page.goto('http://portfolio.fixture'+path);await page.getByText(expected,{exact:false}).first().waitFor();checked++;
    }
   }

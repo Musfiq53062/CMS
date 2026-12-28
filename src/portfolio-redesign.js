@@ -81,9 +81,16 @@ function projectCollection(model){
 function projects(model,archive=false){
  return block('projects',heading('03','Projects',archive?'Project archive':'Selected work','Research implementations, software applications and coursework repositories.')+`${projectCollection(model)}${!archive?`<div class="pr-section-links"><a href="/projects">Open project archive →</a></div>`:''}`,true)
 }
+function paperSourceLabel(row){
+ const source=safeHttps(row.link);
+ if(!source)return 'Source';
+ const path=new URL(source).pathname;
+ if(meta(row).status==='Accepted' && /^\/(?:\d{4}\/?)?$/.test(path))return 'Conference website';
+ return 'Research record / source';
+}
 function paperCard(row){
  const m=meta(row)
- return `<article class="pr-card pr-paper"><div class="pr-card-meta"><span class="pr-pill">${f(m.status)}</span>${m.venue?`<small>${f(m.venue)}</small>`:''}</div><h3><a href="${itemPath(row)}">${f(row.title||'Research paper')}</a></h3>${m.authorship?`<p class="pr-author">${f(m.authorship)}</p>`:''}<p>${f(summary(row.body))}</p>${m.doi?`<span class="pr-doi">DOI: ${f(m.doi)}</span>`:''}<div class="pr-card-actions"><a href="${itemPath(row)}">Research details →</a>${ext(row.link,'Source')}</div>${citationControls(row)}</article>`
+ return `<article class="pr-card pr-paper"><div class="pr-card-meta"><span class="pr-pill">${f(m.status)}</span>${m.venue?`<small>${f(m.venue)}</small>`:''}</div><h3><a href="${itemPath(row)}">${f(row.title||'Research paper')}</a></h3>${m.authorship?`<p class="pr-author">${f(m.authorship)}</p>`:''}<p>${f(summary(row.body))}</p>${m.doi?`<span class="pr-doi">DOI: ${f(m.doi)}</span>`:''}<div class="pr-card-actions"><a href="${itemPath(row)}">Research details →</a>${ext(row.link,paperSourceLabel(row))}</div>${citationControls(row)}</article>`
 }
 function datasetCard(row){
  const m=meta(row),values=[[number(m.record_count),'Records'],[number(m.variable_count),'Variables'],[text(m.license),'License']].filter(([v])=>v!=='')
@@ -107,7 +114,7 @@ function contact(model,enabled){
 function entryDetail(model,row){
  const m=meta(row),isDataset=m.category==='Dataset',isPaper=row.kind==='publications'
  const back=isDataset||isPaper?'/publications':'/projects',dataMetrics=isDataset?[[number(m.record_count),'Records'],[number(m.variable_count),'Variables'],[text(m.license),'License']].filter(([v])=>v!==''):[]
- return `<section class="pr-section pr-detail"><div class="pr-wrap"><a class="pr-back" href="${back}">← Back to ${isDataset||isPaper?'research':'projects'}</a><span class="pr-kicker">${f(m.category||row.label||'Portfolio entry')}</span><h1>${f(row.title)}</h1><div class="pr-card-meta">${m.status?`<span class="pr-pill">${f(m.status)}</span>`:''}${m.authorship?`<span class="pr-author">${f(m.authorship)}</span>`:''}${m.venue?`<small>${f(m.venue)}</small>`:''}</div><div class="pr-detail-grid"><article class="pr-prose">${paragraphs(row.body)||empty('No description supplied.')}${mediaPath(row.media)?`<div data-pr-media aria-live="polite"><small>Loading approved attachment…</small></div>`:''}</article><aside class="pr-card pr-resource"><h2>Resources</h2>${ext(row.link,isDataset?'Open dataset':isPaper?'View source':'View repository')}${ext(m.live_url,'Live demo')}${m.doi?`<small>DOI: ${f(m.doi)}</small>`:''}${chips(list(m.technologies),'pr-code')}${citationControls(row)}${dataMetrics.length?`<dl class="pr-data-metrics">${dataMetrics.map(([v,l])=>`<div><dt>${f(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}</aside></div></div></section>`
+ return `<section class="pr-section pr-detail"><div class="pr-wrap"><a class="pr-back" href="${back}">← Back to ${isDataset||isPaper?'research':'projects'}</a><span class="pr-kicker">${f(m.category||row.label||'Portfolio entry')}</span><h1>${f(row.title)}</h1><div class="pr-card-meta">${m.status?`<span class="pr-pill">${f(m.status)}</span>`:''}${m.authorship?`<span class="pr-author">${f(m.authorship)}</span>`:''}${m.venue?`<small>${f(m.venue)}</small>`:''}</div><div class="pr-detail-grid"><article class="pr-prose">${paragraphs(row.body)||empty('No description supplied.')}${mediaPath(row.media)?`<div data-pr-media aria-live="polite"><small>Loading approved attachment…</small></div>`:''}</article><aside class="pr-card pr-resource"><h2>Resources</h2>${ext(row.link,isDataset?'Open dataset':isPaper?paperSourceLabel(row):'View repository')}${ext(m.live_url,'Live demo')}${m.doi?`<small>DOI: ${f(m.doi)}</small>`:''}${chips(list(m.technologies),'pr-code')}${citationControls(row)}${dataMetrics.length?`<dl class="pr-data-metrics">${dataMetrics.map(([v,l])=>`<div><dt>${f(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}</aside></div></div></section>`
 }
 function findById(list,id){let value;try{value=decodeURIComponent(id)}catch{return undefined}return list.find(row=>String(row.id)===value)}
 function routeContent(model,route,sub,contactEnabled){
@@ -234,7 +241,7 @@ export function mountPortfolio(root,options={},route='',sub=''){
  root.classList.add('portfolio-redesign')
  root.innerHTML=html
  const doc=root.ownerDocument
- if(doc){doc.title=text(view.title)+' · '+text(model.profile.name||'Portfolio');const description=doc.querySelector('meta[name="description"]');if(description)description.content=summary(view.row?.body||model.settings.description||model.profile.intro||'Approved portfolio of research and projects.',160)}
+ if(doc){const identity=text(model.profile.name||'Portfolio');doc.title=!route||route==='home'?identity+' | '+text(model.profile.headline||'Research and software engineering'):text(view.title)+' · '+identity;const description=doc.querySelector('meta[name="description"]');if(description)description.content=summary(view.row?.body||model.settings.description||model.profile.intro||'Approved portfolio of research and projects.',160)}
  const menu=root.querySelector('.pr-menu'),nav=root.querySelector('#pr-nav')
  if(menu&&nav){const close=()=>menu.setAttribute('aria-expanded','false');menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));nav.addEventListener('click',event=>{if(event.target.closest('a'))close()});root.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){close();menu.focus()}})}
  const media=mediaLoader(root,options.getMediaUrl)

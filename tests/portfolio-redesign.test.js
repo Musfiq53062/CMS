@@ -20,3 +20,7 @@ test('contact fields and labels present, no direct email address in fixture',()=
  for(const id of ['name','email','subject','message'])assert.match(html,new RegExp('for="pr-contact-'+id+'"'));
  assert.match(html,/name="p_website"/);
 });
+test('conference landing link is labeled without implying direct publication evidence',()=>{
+ const paper={id:'p',kind:'publications',title:'Fixture accepted paper',body:'Fixture',label:'Conference',link:'https://example.org/2026/',published:true,portfolio_verified:true,portfolio_meta:{category:'Research',status:'Accepted',venue:'Fixture Conference',authorship:'Second author'}};
+ assert.match(portfolioMarkup({items:[paper]},'publications').html,/Conference website/);
+});

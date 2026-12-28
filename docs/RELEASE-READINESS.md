@@ -25,3 +25,5 @@ The public source repository contains source, schema and synthetic tests, not a 
 - Stage is a logical mirror in the same project, with shared dedicated owner Auth; it is not a fully isolated server or independent security boundary for untrusted contributors.
 
 See [Operations](OPERATIONS.md) for deployment and rollback instructions.
+
+**Recovery update:** During deployed preview smoke testing, the owner reported a forgotten password. Added a dedicated verified-owner password recovery flow with mocked Auth regression tests and browser checks. The real recovery redirect must be allowlisted in Supabase and an actual owner sign-in must succeed before release.
