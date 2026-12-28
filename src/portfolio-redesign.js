@@ -44,7 +44,7 @@ function header(model,route){
  const name=text(model.profile.name)||'Portfolio'
  const active=route==='publications'?'research':route==='data'?'research':route||'home'
  return `<a class="pr-skip" href="#pr-main">Skip to content</a><header class="pr-header"><div class="pr-wrap pr-header-inner">
- <a href="/" class="pr-brand" aria-label="${esc(name+' homepage')}">${f(initials(name))}<span>.</span></a>
+ <a href="/" class="pr-brand" aria-label="${esc(initials(name)+'. — '+name+' homepage')}">${f(initials(name))}<span>.</span></a>
  <button class="pr-menu" type="button" aria-expanded="false" aria-controls="pr-nav">Menu <span aria-hidden="true">☰</span></button>
  <nav id="pr-nav" aria-label="Portfolio sections">${navItems.map(([id,label])=>`<a href="/${id==='home'?'':'#'+id}" ${active===id?'aria-current="location"':''}>${label}</a>`).join('')}</nav></div></header>`
 }
