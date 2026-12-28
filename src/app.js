@@ -1,4 +1,5 @@
 import {datasetID,selectPublicItems} from './portfolio-policy.js'
+import {publicModel} from './portfolio-model.js'
 
 const page=document.querySelector('#page')
 const demo=/^\/demo(\/|$)/.test(location.pathname), base=demo?'/demo':''
@@ -18,7 +19,7 @@ async function api(path,method='GET',data){
  const headers={apikey:config.key}
  if(token)headers.Authorization='Bearer '+token
  if(data)headers['Content-Type']=data instanceof File?data.type:'application/json'
- const r=await fetch(config.url+path,{method,headers,body:data instanceof File?data:JSON.stringify(data),cache:'no-store'})
+ const r=await fetch(config.url+path,{method,headers,body:data instanceof File?data:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
  if(!r.ok)throw Error(path.startsWith('/auth')?'Sign-in failed. Check your verified account and password.':'Request failed ('+r.status+'). Check access and try again.')
  if(path.startsWith('/storage')&&method==='GET')return r.blob()
  const s=await r.text()
@@ -309,15 +310,27 @@ async function start(){
  catch{delete sessionStorage.folioToken;token='';return sub==='register'?registration():login('Please sign in again.')}
  }
  }
- if(!demo)profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
+ if(!demo&&(admin||route==='resume'))profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
  items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
- if(!demo&&!admin)items=selectPublicItems(items)
+ if(!demo&&!admin)items=publicModel(items).items
  if(!demo&&route==='resume'){
   const {mount}=await import('/builder/ui.js')
   return mount(items.filter(x=>x.published),profile,shell)
  }
  if(admin&&sub==='register')return go('/admin')
- if(admin)dashboard();else publicView()
+ if(admin)dashboard();
+ else if(demo)publicView();
+ else {
+  const sections = await api('/rest/v1/folio_sections?published=eq.true&verified=eq.true&order=sort_order.asc');
+  const {mountPortfolio}=await import('./portfolio-redesign.js');
+  const css=document.createElement('link'); css.rel='stylesheet'; css.href='/portfolio-redesign.css'; document.head.append(css);
+  const model=publicModel(items, sections);
+  return mountPortfolio(page, {
+   items:model.items, sections:model.sections, profile:null,
+   submitContact: data => api('/rest/v1/rpc/submit_portfolio_message','POST',data),
+   getMediaUrl: async media => URL.createObjectURL(await api('/storage/v1/object/authenticated/folio-files/'+encodeURIComponent(media)))
+  }, route, sub);
+ }
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 start().catch(err=>layout('<h2>Unable to load content</h2><p>'+e(err.message)+'</p><a href="/demo/admin">Open the independent demo</a>','Connection error'))
