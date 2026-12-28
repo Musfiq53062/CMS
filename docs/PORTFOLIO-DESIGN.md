@@ -1,6 +1,6 @@
 # Portfolio redesign reference
 Source: musfiqurrahmanse-hash/musfiqur-rahman-portfolio, revision 46cdf96a8b212abd18e8fb281c683bafad0384c0. Live captures inspected at 1440px, 768px and 390px. The reference's portrait failed to load in the captured desktop hero; reuse the existing CMS portrait, not that failure.
- 
+
 ## Design system
 - Canvas: dark navy `oklch(.17 .025 255)`; raised card `oklch(.21 .028 255)`; foreground ivory `oklch(.94 .012 85)`; muted `oklch(.73 .018 245)`.
 - Gold: `oklch(.76 .12 75)`; teal `oklch(.76 .11 175)`; border `oklch(.34 .025 255)`; 12–16px corners. Dark subtle radial gradient, thin 40px grid in hero.
