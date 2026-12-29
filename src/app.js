@@ -309,16 +309,25 @@ async function start(){
  catch{delete sessionStorage.folioToken;token='';return sub==='register'?registration():login('Please sign in again.')}
  }
  }
- if(!demo)profile=(await api('/rest/v1/folio_profile?id=eq.1'))[0]
- items=demo?JSON.parse(sessionStorage.samples||JSON.stringify(samples)):await api(table+'?order=created_at.desc'+(admin?'':'&published=eq.true'))
- if(!demo&&!admin)items=selectPublicItems(items)
  if(!demo&&route==='resume'){
+  const content=await api('/rest/v1/folio_content?published=eq.true&order=position.asc')
+  const section=k=>content.filter(x=>x.kind===k)
+  const work=content.filter(x=>['projects','publications','data'].includes(x.kind))
+  const master={
+   honors:section('award').map(x=>[x.title,x.label,x.body].join(' · ')).join('\n'),
+   skills:section('skill').filter(x=>x.title!=='Languages').map(x=>x.body).join(', '),
+   teaching:section('experience').find(x=>x.title==='Private and peer tutor')?.body,
+   catalog:true
+  }
   const {mount}=await import('/builder/ui.js')
-  return mount(items.filter(x=>x.published),profile,shell)
+  return mount(work,master,shell)
  }
+ if(!demo)return location.replace('/')
+ items=JSON.parse(sessionStorage.samples||JSON.stringify(samples))
  if(admin&&sub==='register')return go('/admin')
  if(admin)dashboard();else publicView()
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 start().catch(err=>layout('<h2>Unable to load content</h2><p>'+e(err.message)+'</p><a href="/demo/admin">Open the independent demo</a>','Connection error'))
+
 

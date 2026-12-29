@@ -4,7 +4,7 @@ const science = ['research', 'ml']
 const engineering = ['software']
 const publicSite = 'https://cms-musfiq53062.vercel.app'
 const github = 'https://github.com/Musfiq53062'
-const cv = publicSite + '/cv.pdf'
+const cv = publicSite + '/cv'
 const about = publicSite + '/about'
 const year2026 = '2026'
 
@@ -17,7 +17,26 @@ function project(skills, bullets, strength=3, source='', category=engineering, g
 function proposal(text, category=science) {
   return entry('proposal','Proposal', 'B',category,1,'',[text])
 }
+const catalogReviews={
+  "f309ba41-512a-4f73-baa4-9ceeebae2511": 517767853,
+  "b409ba41-512a-4f73-baa4-9ceeebae2520": 2153736365,
+  "b409ba41-512a-4f73-baa4-9ceeebae2521": 1094690385,
+  "f309ba41-512a-4f73-baa4-9ceeebae2513": 64799785,
+  "10000000-0000-4000-8000-000000000007": 143275595,
+  "b409ba41-512a-4f73-baa4-9ceeebae2525": 1632608446,
+  "b409ba41-512a-4f73-baa4-9ceeebae2524": 2769832405,
+  "f309ba41-512a-4f73-baa4-9ceeebae2514": 2020294038,
+  "c309ba41-512a-4f73-baa4-9ceeebae2510": 702939152,
+  "b409ba41-512a-4f73-baa4-9ceeebae2526": 1119982277,
+  "b409ba41-512a-4f73-baa4-9ceeebae2529": 1166246671,
+  "b409ba41-512a-4f73-baa4-9ceeebae2531": 1863779274,
+  "b409ba41-512a-4f73-baa4-9ceeebae2528": 3284217561,
+  "b409ba41-512a-4f73-baa4-9ceeebae2527": 1999013574,
+  "b409ba41-512a-4f73-baa4-9ceeebae2530": 423727313,
+  "c309ba41-512a-4f73-baa4-9ceeebae2516": 515829942
+}
 const reviewed = {
+  '107': project('JavaScript|Supabase|Software engineering',['Built a private workspace for tracking research and retrieving answers from saved sources.'],4,github+'/LifeOs',engineering,'B'),
   f11: entry('paper','First author · Presented at i-COSTE 2026 · Paper 5090','A',science,5,'Machine learning|SHAP|Explainable AI|Classification|Research|Academic writing',[
     'Analyzed how supply constraints affected load-shedding severity across nine regions of Bangladesh using SHAP to interpret model predictions.',
     'Presented the findings in Cox’s Bazar on 2 November 2026.'
@@ -169,7 +188,7 @@ const fingerprints = {
 }
 
 const qualifications = [
-  ['deans',/Dean.s List honors at AIUB/i,'Dean’s List Honors, AIUB','award','Fall 2024–2025','Semester GPA of 3.96 in Fall 2024–2025.'],
+  ['deans',/Dean.s List honors at AIUB/i,'Dean’s List Honors, AIUB','award','','Named to the Dean’s List three times.'],
   ['scholarships',/General-grade scholarships at the PSC, JSC, SSC and HSC levels/i,'General-grade scholarships','award','2013–2021','Received scholarships at the PSC, JSC, SSC and HSC levels.'],
   ['sql',/HackerRank SQL \(Basic\) · March 2025/i,'SQL (Basic), HackerRank','certificate','2025','Credential ID 96F88018F5FA.'],
   ['aimd',/AIMD Symposium · AIUB · July 2026/i,'AIMD Symposium, AIUB','certificate','2026','Participated in the symposium on computing at the molecular scale.'],
@@ -193,7 +212,10 @@ export function evidence(items=[],folioProfile={}){
   for(const row of list){
     const key=row.id.slice(0,1)+row.id.slice(-2)
     const source=publicSite+'/'+row.kind+'/'+row.id
-    if(![fingerprints[row.id],expanded[row.id]].includes(fingerprint(row))||!reviewed[key]){
+    const checked=folioProfile.catalog
+      ? catalogReviews[row.id]===fingerprint({...row,body:JSON.stringify([row.body,row.detail,row.url,row.demo])})
+      : [fingerprints[row.id],expanded[row.id]].includes(fingerprint(row))
+    if(!checked||!reviewed[key]){
       add(row.id,row.title,entry(row.kind==='publications'?'paper':'project','Needs review after source change','C',all,1,'',[],'',source))
       continue
     }
@@ -202,10 +224,10 @@ export function evidence(items=[],folioProfile={}){
   }
   add('degree',profile.degree,entry('education','Expected graduation in 2027','A',all,5,'Computer science',['CGPA 3.93/4.00 at American International University–Bangladesh.'],'2027',cv))
   for(const [id,regex,title,kind,year,bullet] of qualifications){
-    if(regex.test(folioProfile.honors||''))add(id,title,entry(kind,id==='sql'?'Certificate of accomplishment':kind==='award'?'Academic distinction':'Participation','B',id==='sql'?['software','ml','data']:all,id==='deans'?4:id==='sql'?3:2,id==='sql'?'SQL':'',[bullet],year,about))
+    if(regex.test(folioProfile.honors||'')|| (id==='deans'&&folioProfile.honors?.includes('Dean’s List · AIUB · Recognized three times')))add(id,title,entry(kind,id==='sql'?'Certificate of accomplishment':kind==='award'?'Academic distinction':'Participation','B',id==='sql'?['software','ml','data']:all,id==='deans'?4:id==='sql'?3:2,id==='sql'?'SQL':'',[bullet],year,about))
   }
   if(folioProfile.teaching){
-    const ok=folioProfile.teaching==='Over roughly three years of private and peer tutoring, I’ve taught school mathematics, science and ICT, and helped university students work through programming, data structures, databases and algorithms.'
+    const ok=folioProfile.teaching==="I taught school mathematics, science and ICT, and helped university students practice programming, data structures, databases and algorithms."||folioProfile.teaching==='Over roughly three years of private and peer tutoring, I’ve taught school mathematics, science and ICT, and helped university students work through programming, data structures, databases and algorithms.'
     add('teaching','Private and academic peer tutor',entry('teaching',ok?'Part-time · Approximately three years':'Needs review',ok?'B':'C',all,3,ok?'Teaching|Data structures|Algorithms|Databases':'',ok?['Tutored school students in mathematics, science and ICT and guided university peers through programming, data structures, algorithms and databases.']:[],'',about))
   }
   const skills=(folioProfile.skills||'').split(',').map(s=>s.trim())
@@ -220,3 +242,4 @@ export function evidence(items=[],folioProfile={}){
   add('unverified-employment','Prior professional internships',entry('project','No documented employment record','D',all,1,'',[],'','Portfolio audit'))
   return {profile,records}
 }
+
