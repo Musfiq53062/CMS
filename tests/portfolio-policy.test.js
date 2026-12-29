@@ -37,7 +37,7 @@ test('sitemap uses the same visibility policy and exact dataset identifier',asyn
  process.env.SUPABASE_PUBLISHABLE_KEY='example'
  const stored=[row(datasetID,'data','https://doi.org/test'),row('c309ba41-512a-4f73-baa4-9ceeebae2513','projects','https://github.com/example/demo'),row('hidden','projects','',false)]
  try{
-  globalThis.fetch=async(url)=>{assert.match(url,/folio_bn\?select=kind,id,published.*published=eq.true/);return new Response(JSON.stringify(stored))}
+  globalThis.fetch=async(url)=>{assert.match(url,/folio_content\?select=kind,id,published.*published=eq.true/);return new Response(JSON.stringify(stored))}
   let xml
   await handler({headers:{host:'portfolio.example'}},{setHeader(){},end(content){xml=content}})
   assert.match(xml,/portfolio.example\/data<\/loc>/)

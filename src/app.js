@@ -116,9 +116,9 @@ function shell(html,title){
  const paths=['','publications','projects','data','about']
  document.title=title+' · '+name
  page.innerHTML=`<header><a href="/" class="brand"><b>MR</b> Musfiqur Rahman</a><button id="menu" class="secondary" aria-expanded="false">Menu</button>
- <nav>${paths.map((p,i)=>a('/'+p,['Home','Research','Projects','Dataset','About'][i],route===p?'active':'')).join('')}<a class="btn secondary" href="/cv.pdf" download>CV ↓</a></nav></header>
+ <nav>${paths.map((p,i)=>a('/'+p,['Home','Research','Projects','Dataset','About'][i],route===p?'active':'')).join('')}<a class="btn secondary" href="/cv">CV ↗</a></nav></header>
  <main>${html}<output></output></main>
- <footer><div><strong>Md. Musfiqur Rahman</strong><br>Dhaka, Bangladesh</div><div class="social">${socials}</div><div class="social"><a href="/resume">Résumé builder</a><a href="/demo/admin">CMS demo</a><a href="/admin">Sign in</a><a href="/admin/register">Owner registration</a></div></footer>`
+ <footer><div><strong>Md. Musfiqur Rahman</strong><br>Dhaka, Bangladesh</div><div class="social">${socials}</div><div class="social"><a href="/resume">Résumé builder</a><a href="/demo/admin">CMS demo</a><a href="/admin">Sign in</a></div></footer>`
  const menu=document.querySelector('#menu')
  menu.onclick=()=>menu.setAttribute('aria-expanded',document.querySelector('nav').classList.toggle('open'))
 }
@@ -321,3 +321,4 @@ async function start(){
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 start().catch(err=>layout('<h2>Unable to load content</h2><p>'+e(err.message)+'</p><a href="/demo/admin">Open the independent demo</a>','Connection error'))
+

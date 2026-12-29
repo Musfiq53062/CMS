@@ -8,3 +8,8 @@ import {build} from 'esbuild'
 await build({entryPoints:['src/builder/ui.js'],outdir:'dist/builder',format:'esm',bundle:true,platform:'browser',target:'es2022',minify:true,splitting:true,loader:{'.woff':'binary'}})
 cpSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','dist/pdf.worker.min.mjs')
 for(const font of ['source-sans-3','source-serif-4'])cpSync('node_modules/@fontsource/'+font+'/LICENSE','dist/'+font+'-LICENSE.txt')
+
+for (const [family,weight,target] of [['source-sans-3',400,'body'],['source-sans-3',700,'bold'],['source-serif-4',700,'heading']]){
+ cpSync('node_modules/@fontsource/'+family+'/files/'+family+'-latin-'+weight+'-normal.woff2','dist/'+target+'.woff2')
+}
+
