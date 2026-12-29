@@ -69,7 +69,7 @@ function publicPage(){
  }
  }else{
  const x=rows.find(y=>y.kind===route&&y.id===id)
- const related=rows.filter(y=>y.id!==x?.id&&x?.url&&(y.demo===x.url||x.demo===y.url||x.url===y.url&&x.kind!==y.kind))
+ const related=rows.filter(y=>['projects','publications','data'].includes(y.kind)&&y.id!==x?.id&&((x?.url&&y.demo===x.url)||(x?.demo&&x.demo===y.url)||(x?.url&&x.url===y.url&&x.kind!==y.kind)))
  shell(x?`<div class="intro"><a href="/${route}">← ${names[route]}</a><h1>${esc(x.title)}</h1><small>${esc(x.label)}</small><p>${esc(x.body)}</p><p>${esc(x.detail)}</p>${links(x)}</div>${related.length?'<h2>Related work</h2>'+list(related):''}`:'<h1>Page unavailable</h1><a href="/">Return home</a>',x?.title)
  }
 }

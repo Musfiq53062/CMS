@@ -14,7 +14,7 @@ async function page(path,session=false,owner=false){
   FormData:class extends Array{constructor(){super(['title','Test'],['kind','projects'])}},
   fetch:async(url,opt)=>{
    calls.push([url,opt])
-   return {ok:true,json:()=>url.includes('folio_admin')?owner:opt.method==='GET'?[item]:[]}
+   return {ok:true,json:()=>url.includes('folio_admin')?owner:opt.method==='GET'?[{...item,demo:''},{...item,kind:'profile',url:'',id:'bio',title:'Owner'},{...item,id:'other',url:'',title:'No URL'}]:[]}
   }}
  vm.runInNewContext(source,ctx)
  await new Promise(r=>setImmediate(r))
@@ -52,4 +52,8 @@ test('unreviewed catalog changes stay ineligible and drafts stay absent',()=>{
  const records=evidence(input,{catalog:true}).records
  assert.equal(records.find(x=>x.id==='abc').grade,'C')
  assert.equal(records.some(x=>x.id==='private'),false)
+})
+test('empty links never create unrelated project recommendations',async()=>{
+ const p=await page('/projects/abc')
+ assert.doesNotMatch(p.html(),/Related work|href="\/profile\/bio"/)
 })
