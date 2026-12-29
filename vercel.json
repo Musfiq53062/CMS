@@ -4,14 +4,18 @@
   "rewrites": [
     {
       "source": "/resume",
-      "destination": "/index.html"
+      "destination": "/legacy.html"
+    },
+    {
+      "source": "/demo(/.*)?",
+      "destination": "/legacy.html"
     },
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },
     {
-      "source": "/(admin|demo|projects|publications|data|about)(/.*)?",
+      "source": "/(admin|projects|publications|data|about|cv)(/.*)?",
       "destination": "/index.html"
     }
   ],
