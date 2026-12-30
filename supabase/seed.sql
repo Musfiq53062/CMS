@@ -1,6 +1,6 @@
 insert into public.folio_items(id,kind,label,title,body,link,published,created_at) values
 ('f309ba41-512a-4f73-baa4-9ceeebae2511','publications','i-COSTE · 2026','Explainable Machine Learning for Regional Load-Shedding Severity Classification Using Supply-Side Constraints in Bangladesh','How do constraints on electricity supply affect the severity of outages across regions? I presented this first-author study at i-COSTE 2026 in Cox’s Bazar. The study uses interpretable machine learning to examine which supply-side variables influence severity classifications.','',true,'2026-11-03'),
-('f309ba41-512a-4f73-baa4-9ceeebae2513','projects','Open data · 2026','Bangladesh electricity dataset','I extended a public dataset using daily reports from the Bangladesh Power Development Board. The resulting 2,428 daily records cover electricity demand, generation, load shedding and supply constraints from November 2019 to August 2026. Available on Mendeley Data under CC BY 4.0.','https://data.mendeley.com/datasets/yp5y4thtfm/1',true,'2026-11-01'),
+('f309ba41-512a-4f73-baa4-9ceeebae2513','projects','Open data · 2026','Bangladesh electricity dataset','I collected and integrated additional daily reports from the Bangladesh Power Development Board (BPDB) Daily Generation Archive. The resulting 2,428 daily records cover electricity demand, generation, load shedding and supply constraints from November 2019 to August 2026. Available on Mendeley Data under CC BY 4.0.','https://doi.org/10.17632/yp5y4thtfm.1',true,'2026-11-01'),
 ('f309ba41-512a-4f73-baa4-9ceeebae2514','projects','C# · MySQL','Pharmacy management system','A desktop application for pharmacy operations. I separated the workflows for administrators, pharmacists and sellers and used MySQL for persistent records.','',true,'2026-01-01'),
 ('f309ba41-512a-4f73-baa4-9ceeebae2515','projects','ESP8266 · Blynk','Smart plant monitoring','A connected plant monitoring project that uses an ESP8266 to send sensor readings to a Blynk dashboard.','',true,'2025-12-01')
 on conflict(id) do nothing;
@@ -11,12 +11,12 @@ update public.folio_items set label='i-COSTE 2026 · Presented',link='https://gi
 First author and presenter · Paper 5090 · Presented on 2 November 2026 in Cox’s Bazar.' where id='f309ba41-512a-4f73-baa4-9ceeebae2511';
 update public.folio_items set title='Extended Bangladesh Electricity Dataset: Daily Demand, Generation, Load Shedding, and Supply Constraints (2019–2026)',label='Mendeley Data · v1',body='Md. Musfiqur Rahman and Md. Ramim Islam · 29 September 2026 · CC BY 4.0
 
-I extended the original 2019–2024 data by extracting daily values from Bangladesh Power Development Board reports with Python, PyMuPDF and regular expressions. I aligned dates, checked regional totals and merged the new records with the historical series.
+I collected additional daily records from the Bangladesh Power Development Board (BPDB) Daily Generation Archive using Python, PyMuPDF and regular expressions, aligned dates, checked regional totals and integrated the records.
 
 The release contains 2,428 observations and 45 columns, from 21 November 2019 to 3 August 2026.
 
 DOI 10.17632/yp5y4thtfm.1
-Original data by Hossain, Nafs and Yeaser · 10.17632/x7r7wdb39k.1' where id='f309ba41-512a-4f73-baa4-9ceeebae2513';
+Full source attribution and reproduction details are documented in the published Mendeley Data record.' where id='f309ba41-512a-4f73-baa4-9ceeebae2513';
 update public.folio_items set link='https://github.com/Musfiq53062/Pharmacy_Management_System_CSharp',body='I built a Windows Forms desktop application with separate workflows for administrators, pharmacists and sellers. The system uses MySQL to manage inventory, sales and billing.' where id='f309ba41-512a-4f73-baa4-9ceeebae2514';
 insert into public.folio_items(id,kind,label,title,body,link,published,created_at) values
 ('b409ba41-512a-4f73-baa4-9ceeebae2520','publications','ICCIT 2026 · Accepted','Compact and Explainable Multi-Class Cyber-Attack Detection: A Comparative Evaluation of Ensemble and Deep Learning Models','We compared ensemble methods with deep learning models for multi-class cyber-attack detection, with an emphasis on compact models and interpretable predictions.

@@ -133,7 +133,7 @@ function profileEditor(){
 function references(x){
  const refs={
   'f309ba41-512a-4f73-baa4-9ceeebae2511':[['AIUB research record','https://vpc.aiub.edu/Files/student-research/Explainable_Machine_Learning_for_Regional_Load-Shedding_Severity_Classification_Using_Supply-Side_Co.html']],
-  [datasetID]:[['Dataset DOI','https://doi.org/10.17632/yp5y4thtfm.1'],['Original 2019–2024 dataset','https://doi.org/10.17632/x7r7wdb39k.1'],['BPDB archive','https://misc.bpdb.gov.bd/daily-generation-archive']],
+  [datasetID]:[['Published Mendeley Data DOI','https://doi.org/10.17632/yp5y4thtfm.1'],['BPDB Daily Generation Archive','https://misc.bpdb.gov.bd/daily-generation-archive']],
   'b409ba41-512a-4f73-baa4-9ceeebae2522':[['Source dataset · Bangla text','https://doi.org/10.17632/2py5gb6xh7.1']]
  }
  return (refs[x.id]||[]).map(([label,url])=>'<a href="'+url+'">'+label+' ↗</a>').join('')

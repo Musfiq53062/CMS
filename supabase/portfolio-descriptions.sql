@@ -287,16 +287,16 @@ I modeled three levels of severity using regional electricity indicators. SHAP h
 First author and presenter · Paper 5090 · Presented at the 12th IEEE International Conference on Sustainable Technology and Engineering in Cox’s Bazar on 2 November 2026.'),
 ('f309ba41-512a-4f73-baa4-9ceeebae2513'::uuid,'Md. Musfiqur Rahman and Md. Ramim Islam · 29 September 2026 · CC BY 4.0
 
-I extended the original 2019–2024 data by extracting daily values from Bangladesh Power Development Board reports with Python, PyMuPDF and regular expressions. I aligned dates, checked regional totals and merged the new records with the historical series.
+I collected additional daily records from the Bangladesh Power Development Board (BPDB) Daily Generation Archive using Python, PyMuPDF and regular expressions, aligned dates, checked regional totals and integrated the records.
 
 The release contains 2,428 observations and 45 columns, from 21 November 2019 to 3 August 2026.
 
 DOI 10.17632/yp5y4thtfm.1
-Original data by Hossain, Nafs and Yeaser · 10.17632/x7r7wdb39k.1','This open dataset brings together daily electricity demand, generation, load shedding and supply constraints in Bangladesh from 21 November 2019 to 3 August 2026.
+Full source attribution and reproduction details are documented in the published Mendeley Data record.','This open dataset brings together daily electricity demand, generation, load shedding and supply constraints in Bangladesh from 21 November 2019 to 3 August 2026.
 
 ## Building the time series
 
-I extended the 2019–2024 dataset by Hossain, Nafs and Yeaser with daily reports from the Bangladesh Power Development Board. I used Python, PyMuPDF and regular expressions to extract values, standardize dates and check regional totals before merging the records.
+I collected additional daily records from the Bangladesh Power Development Board (BPDB) Daily Generation Archive. I used Python, PyMuPDF and regular expressions to extract values, standardize dates, check regional totals and integrate the records. Full source attribution and reproduction details are documented in the published Mendeley Data record.
 
 ## Using and citing the data
 
