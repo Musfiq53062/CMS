@@ -15,8 +15,28 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/publications",
+      "destination": "/seo-publications.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/seo-projects.html"
+    },
+    {
+      "source": "/data",
+      "destination": "/seo-data.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/seo-about.html"
+    },
+    {
+      "source": "/cv",
+      "destination": "/seo-cv.html"
+    },
+    {
       "source": "/(admin|projects|publications|data|about|cv)(/.*)?",
-      "destination": "/index.html"
+      "destination": "/seo-detail.html"
     }
   ],
   "headers": [
@@ -51,6 +71,15 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/(resume|demo|legacy.html)(/.*)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

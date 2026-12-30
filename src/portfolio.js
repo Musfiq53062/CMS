@@ -2,6 +2,8 @@ const root=document.querySelector('#page')
 const [route,id]=location.pathname.slice(1).split('/')
 const admin=route==='admin'
 const phone=!admin&&location.search==='?preview=phone'
+const origin='https://cms-musfiq53062.vercel.app'
+const homeTitle='Md. Musfiqur Rahman | AIUB CSE, AI/ML Research & Software Engineering'
 if(admin||phone){const meta=document.createElement('meta');meta.name='robots';meta.content='noindex';document.head.append(meta)}
 if(phone)document.body.classList.add('phone')
 const names={profile:'Profile',about:'About',publications:'Research',projects:'Projects',data:'Data',education:'Education',skill:'Skills',experience:'Experience',award:'Recognition',social:'Contact'}
@@ -25,8 +27,24 @@ function external(x,title){
 const path=x=>`/${x.kind}/${x.id}`
 const person=()=>group('profile').find(x=>x.published)?.title||'Portfolio'
 function shell(content,title){
- document.title=(title?title+' | ':'')+(admin?'Portfolio editor':person())
- root.innerHTML=`<a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/"><b>MR</b><span>${esc(person())}</span></a><nav>${['publications','projects','data','about'].map(k=>`<a ${route===k?'aria-current="page"':''} href="/${k}">${names[k]}</a>`).join('')}</nav>${admin&&token?'<button id="exit">Sign out</button>':'<a class="pill" href="/cv">View CV ↗</a>'}</header><main id="main">${content}</main><footer id="contact"><div><strong>Connect</strong> ${group('social').filter(x=>x.published).map(x=>external(x,x.title)).join(' ')}</div><a href="/admin">Admin</a></footer>`
+ document.title=admin?'Portfolio editor':route?(title||names[route]||'Academic portfolio')+' | '+person():homeTitle
+ if(!admin&&!phone){
+  const publicRoutes=['publications','projects','data','about','cv']
+  const exactRoute=!route||publicRoutes.includes(route)&&(!id||rows.some(x=>x.published&&x.kind===route&&x.id===id))
+  if(exactRoute){
+   let canonical=document.querySelector('link[rel="canonical"]')
+   if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.append(canonical)}
+   canonical.href=origin+(route?'/'+route+(id?'/'+encodeURIComponent(id):''):'/')
+   let ogUrl=document.querySelector('meta[property="og:url"]')
+   if(!ogUrl){ogUrl=document.createElement('meta');ogUrl.setAttribute?.('property','og:url');document.head.append(ogUrl)}
+   ogUrl.content=canonical.href
+   const ogTitle=document.querySelector('meta[property="og:title"]')
+   if(ogTitle)ogTitle.content=document.title
+  }else{
+   const noindex=document.createElement('meta');noindex.name='robots';noindex.content='noindex';document.head.append(noindex)
+  }
+ }
+ root.innerHTML=`<a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/"><b>MR</b><span>${esc(person())}</span></a><nav>${['publications','projects','data','about'].map(k=>`<a ${route===k?'aria-current="page"':''} href="/${k}">${names[k]}</a>`).join('')}</nav>${admin&&token?'<button id="exit">Sign out</button>':'<a class="pill" href="/cv">View CV ↗</a>'}</header><main id="main">${content}</main><footer id="contact"><div><strong>Connect</strong> <a href="https://musfiq53062.github.io/Portfolio/">Primary portfolio ↗</a> ${group('social').filter(x=>x.published).map(x=>external(x,x.title)).join(' ')}</div><a href="/admin">Admin</a></footer>`
  if($('#exit'))$('#exit').onclick=async()=>{delete sessionStorage.folioToken;try{await fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.key,Authorization:'Bearer '+token}})}finally{location.replace('/admin')}}
 }
 const summary=x=>`<small>${esc(x.label)}</small><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p>`
@@ -49,7 +67,7 @@ function publicPage(){
  const p=group('profile')[0],bio=group('about')[0]
  const title=esc(p?.title)
  if(!route){
- const hero=`<div class="hero"><div><small><em></em>${esc(p?.label)}</small><h1>${title}</h1><p>${esc(p?.body)}</p><div class="actions"><a class="pill" href="/publications">Explore research →</a><a href="#contact">Get in touch ↓</a></div></div><div class="portrait"><img src="/portrait.webp" width="460" height="460" alt="${title}"></div></div>`
+ const hero=`<div class="hero"><div><small><em></em>${esc(p?.label)}</small><h1>${title}</h1><p>${esc(p?.body)}</p><p>Computer Science and Engineering, American International University–Bangladesh (AIUB).</p><div class="actions"><a class="pill" href="/publications">Explore research →</a><a href="#contact">Get in touch ↓</a></div></div><div class="portrait"><img src="/portrait.webp" width="460" height="460" alt="${title}"></div></div>`
  const stats=['publications','projects','data'].map(k=>`<a href="/${k}"><b>${String(group(k).length).padStart(2,'0')}</b> ${k==='publications'?'Conference papers':k==='data'?'Open data':names[k]} <i>↗</i></a>`).join('')
  let picks=group('projects').filter(x=>x.featured)
  if(!picks.length)picks=group('projects').slice(0,3)
@@ -68,6 +86,11 @@ function publicPage(){
  }
  }else{
  const x=rows.find(y=>y.kind===route&&y.id===id)
+ if(x?.published&&!admin&&!phone){
+  const description=document.querySelector('meta[name="description"]'),ogDescription=document.querySelector('meta[property="og:description"]')
+  if(description)description.content=String(x.body||x.title||'').slice(0,220)
+  if(ogDescription)ogDescription.content=String(x.body||x.title||'').slice(0,220)
+ }
  const related=rows.filter(y=>['projects','publications','data'].includes(y.kind)&&y.id!==x?.id&&((x?.url&&y.demo===x.url)||(x?.demo&&x.demo===y.url)||(x?.url&&x.url===y.url&&x.kind!==y.kind)))
  shell(x?`<div class="intro"><a href="/${route}">← ${names[route]}</a><h1>${esc(x.title)}</h1><small>${esc(x.label)}</small><p>${esc(x.body)}</p><p>${esc(x.detail)}</p>${links(x)}</div>${related.length?'<h2>Related work</h2>'+list(related):''}`:'<h1>Page unavailable</h1><a href="/">Return home</a>',x?.title)
  }
@@ -159,4 +182,4 @@ async function start(){
  dashboard()
 }
 window.addEventListener('pageshow',ev=>{if(ev.persisted&&admin)location.reload()})
-start().catch(()=>admin?login('Sign in again.'):root.innerHTML='<p>Could not load the portfolio. <a href="/">Try again</a></p>')
+start().catch(()=>{if(admin)return login('Sign in again.');if(route){const meta=document.createElement('meta');meta.name='robots';meta.content='noindex';document.head.append(meta);root.innerHTML='<p>Could not load the portfolio. <a href="/">Try again</a></p>'}})

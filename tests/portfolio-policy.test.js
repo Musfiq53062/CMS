@@ -40,12 +40,15 @@ test('sitemap uses the same visibility policy and exact dataset identifier',asyn
   globalThis.fetch=async(url)=>{assert.match(url,/folio_content\?select=kind,id,published.*published=eq.true/);return new Response(JSON.stringify(stored))}
   let xml
   await handler({headers:{host:'portfolio.example'}},{setHeader(){},end(content){xml=content}})
-  assert.match(xml,/portfolio.example\/data<\/loc>/)
-  assert.match(xml,/portfolio.example\/projects\/c309ba41-512a-4f73-baa4-9ceeebae2513<\/loc>/)
+  assert.match(xml,/https:\/\/cms-musfiq53062\.vercel\.app\/data<\/loc>/)
+  assert.match(xml,/cms-musfiq53062\.vercel\.app\/projects\/c309ba41-512a-4f73-baa4-9ceeebae2513<\/loc>/)
   assert(!xml.includes('/hidden'))
   process.env.VERCEL_PROJECT_PRODUCTION_URL='canonical.example'
   await handler({headers:{host:'portfolio.example'}},{setHeader(){},end(content){xml=content}})
-  assert.match(xml,/https:\/\/canonical.example\/data<\/loc>/)
+  assert.match(xml,/https:\/\/cms-musfiq53062\.vercel\.app\/data<\/loc>/)
+  assert(!xml.includes('canonical.example'))
+  assert(!xml.includes('/admin'))
+  assert(!xml.includes('/resume'))
  }finally{
   globalThis.fetch=fetchOriginal
   if(oldHost===undefined)delete process.env.VERCEL_PROJECT_PRODUCTION_URL;else process.env.VERCEL_PROJECT_PRODUCTION_URL=oldHost
