@@ -57,3 +57,13 @@ test('empty links never create unrelated project recommendations',async()=>{
  const p=await page('/projects/abc')
  assert.doesNotMatch(p.html(),/Related work|href="\/profile\/bio"/)
 })
+test('public CV route downloads the approved PDF and preserves the résumé builder',async()=>{
+ const p=await page('/cv')
+ assert.match(p.html(),/<a class="pill" href="\/cv\.pdf" download="Md\. Musfiqur Rahman - General CV\.pdf">Download CV \(PDF\)/)
+ assert.equal((p.html().match(/href="\/cv\.pdf"/g)||[]).length,1)
+ assert.match(p.html(),/href="\/resume"/)
+ assert.doesNotMatch(p.html(),/Print or save PDF|id="print"/)
+ const pdf=readFileSync(new URL('../src/cv.pdf',import.meta.url))
+ assert.equal(pdf.subarray(0,5).toString(),'%PDF-')
+ assert.ok(pdf.length>10000)
+})

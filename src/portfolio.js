@@ -56,9 +56,8 @@ function publicPage(){
  shell(hero+`<div class="stats">${stats}</div>`+section('projects',`<div class="grid">${picks.map((x,i)=>`<a class="card" href="${path(x)}">${art(i)}<div><i>↗</i>${summary(x)}</div></a>`).join('')}</div>`,true)+section('publications',list(group('publications').slice(0,3)),true)+section('data',list(group('data').slice(0,1))))
  }else if(route==='cv'||route==='about'){
  const cv=route==='cv'
- shell(`<div class="intro"><small>${esc(bio?.label)}</small><h1>${cv?title:esc(bio?.title)}</h1><p>${esc(bio?.body)}</p><p>${esc(bio?.detail)}</p>${cv?'<button id="print">Print or save PDF</button> <a href="/resume">Résumé builder ↗</a>':''}</div>`+
+ shell(`<div class="intro"><small>${esc(bio?.label)}</small><h1>${cv?title:esc(bio?.title)}</h1><p>${esc(bio?.body)}</p><p>${esc(bio?.detail)}</p>${cv?'<a class="pill" href="/cv.pdf" download="Md. Musfiqur Rahman - General CV.pdf">Download CV (PDF) ↓</a> <a href="/resume">Résumé builder ↗</a>':''}</div>`+
  (cv?['education','skill','publications','data','projects','experience','award']:['education','skill','experience','award']).map(k=>section(k,group(k).filter(x=>!cv||k!=='projects'||x.featured).map(x=>`<article>${summary(x)}${links(x)}</article>`).join(''))).join(''),cv?'CV':'About')
- if(cv)$('#print').onclick=()=>window.print()
  }else if(['projects','publications','data'].includes(route)&&!id){
  const data=route==='data'
  shell(`<div class="intro"><h1>${data?'Open data':names[route]}</h1>${data?'':`<input type="search" placeholder="Search ${names[route].toLowerCase()} by title, topic or technology" aria-label="Search">`}</div><div id="results">${data?group('data').map(x=>`<article>${summary(x)}<p>${esc(x.detail)}</p>${links(x)}</article>`).join(''):list(group(route))}</div><p id="empty" hidden>No matches. Try a shorter search.</p>`,names[route])
