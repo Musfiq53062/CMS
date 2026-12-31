@@ -53,7 +53,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' blob: data: https://*.supabase.co; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+          "value": "default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' blob: data: https://*.supabase.co https://raw.githubusercontent.com/Musfiq53062/Portfolio/main/public/assets/certificates/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         },
         {
           "key": "Permissions-Policy",
