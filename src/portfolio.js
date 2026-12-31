@@ -48,7 +48,9 @@ function shell(content,title){
  if($('#exit'))$('#exit').onclick=async()=>{delete sessionStorage.folioToken;try{await fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.key,Authorization:'Bearer '+token}})}finally{location.replace('/admin')}}
 }
 const summary=x=>`<small>${esc(x.label)}</small><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p>`
-const links=x=>external(x,x.url?.includes('github.com')?'Source code':x.url?.includes('iccit.org')?'Conference':x.kind==='data'?'Open dataset':x.url?.includes('aiub.edu')?'University record':'Source')+external({url:x.demo},x.demo?.includes('github.com')?'Source code':'Visit site')
+const isCertificate=x=>['award','publications'].includes(x.kind)&&/^https:\/\/raw\.githubusercontent\.com\/Musfiq53062\/Portfolio\/main\/public\/assets\/certificates\/[a-z0-9-]+\.jpg$/.test(x.demo||'')
+const certificate=x=>isCertificate(x)?`<figure class="certificate-preview"><a href="${esc(x.demo)}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size certificate: ${esc(x.title)}"><img src="${esc(x.demo)}" alt="Certificate preview for ${esc(x.title)}" loading="lazy" decoding="async"><span>View certificate ↗</span></a><figcaption>Public redacted preview</figcaption></figure>`:''
+const links=x=>external(x,x.url?.includes('github.com')?'Source code':x.url?.includes('iccit.org')?'Conference':x.kind==='data'?'Open dataset':x.url?.includes('aiub.edu')?'University record':'Source')+(!isCertificate(x)?external({url:x.demo},x.demo?.includes('github.com')?'Source code':'Visit site'):'')
 function list(items){
  return items.map((x,i)=>`<a class="row" href="${path(x)}"><span>${String(i+1).padStart(2,'0')}</span><div>${summary(x)}</div><i>↗</i></a>`).join('')||'<p>No published entries yet.</p>'
 }
@@ -67,7 +69,7 @@ function publicPage(){
  const p=group('profile')[0],bio=group('about')[0]
  const title=esc(p?.title)
  if(!route){
- const hero=`<div class="hero"><div><small><em></em>${esc(p?.label)}</small><h1>${title}</h1><p>${esc(p?.body)}</p><p>Computer Science and Engineering, American International University–Bangladesh (AIUB).</p><div class="actions"><a class="pill" href="/publications">Explore research →</a><a href="#contact">Get in touch ↓</a></div></div><div class="portrait"><img src="/portrait.webp" width="460" height="460" alt="${title}"></div></div>`
+ const hero=`<div class="hero"><div><small><em></em>${esc(p?.label)}</small><h1>${title}</h1><p>${esc(p?.body)}</p><p>Computer Science and Engineering, American International University–Bangladesh (AIUB).</p><div class="actions"><a class="pill" href="/publications">Explore research →</a><a href="#contact">Get in touch ↓</a></div></div><div class="portrait"><img src="/portrait.webp" width="900" height="1125" alt="${title}"></div></div>`
  const stats=['publications','projects','data'].map(k=>`<a href="/${k}"><b>${String(group(k).length).padStart(2,'0')}</b> ${k==='publications'?'Conference papers':k==='data'?'Open data':names[k]} <i>↗</i></a>`).join('')
  let picks=group('projects').filter(x=>x.featured)
  if(!picks.length)picks=group('projects').slice(0,3)
@@ -75,7 +77,7 @@ function publicPage(){
  }else if(route==='cv'||route==='about'){
  const cv=route==='cv'
  shell(`<div class="intro"><small>${esc(bio?.label)}</small><h1>${cv?title:esc(bio?.title)}</h1><p>${esc(bio?.body)}</p><p>${esc(bio?.detail)}</p>${cv?'<a class="pill" href="/cv.pdf" download="Md. Musfiqur Rahman - General CV.pdf">Download CV (PDF) ↓</a> <a href="/resume">Résumé builder ↗</a>':''}</div>`+
- (cv?['education','skill','publications','data','projects','experience','award']:['education','skill','experience','award']).map(k=>section(k,group(k).filter(x=>!cv||k!=='projects'||x.featured).map(x=>`<article>${summary(x)}${links(x)}</article>`).join(''))).join(''),cv?'CV':'About')
+ (cv?['education','skill','publications','data','projects','experience','award']:['education','skill','experience','award']).map(k=>section(k,group(k).filter(x=>!cv||k!=='projects'||x.featured).map(x=>`<article>${summary(x)}${links(x)}${certificate(x)}</article>`).join(''))).join(''),cv?'CV':'About')
  }else if(['projects','publications','data'].includes(route)&&!id){
  const data=route==='data'
  shell(`<div class="intro"><h1>${data?'Open data':names[route]}</h1>${data?'':`<input type="search" placeholder="Search ${names[route].toLowerCase()} by title, topic or technology" aria-label="Search">`}</div><div id="results">${data?group('data').map(x=>`<article>${summary(x)}<p>${esc(x.detail)}</p>${links(x)}</article>`).join(''):list(group(route))}</div><p id="empty" hidden>No matches. Try a shorter search.</p>`,names[route])
@@ -92,7 +94,7 @@ function publicPage(){
   if(ogDescription)ogDescription.content=String(x.body||x.title||'').slice(0,220)
  }
  const related=rows.filter(y=>['projects','publications','data'].includes(y.kind)&&y.id!==x?.id&&((x?.url&&y.demo===x.url)||(x?.demo&&x.demo===y.url)||(x?.url&&x.url===y.url&&x.kind!==y.kind)))
- shell(x?`<div class="intro"><a href="/${route}">← ${names[route]}</a><h1>${esc(x.title)}</h1><small>${esc(x.label)}</small><p>${esc(x.body)}</p><p>${esc(x.detail)}</p>${links(x)}</div>${related.length?'<h2>Related work</h2>'+list(related):''}`:'<h1>Page unavailable</h1><a href="/">Return home</a>',x?.title)
+ shell(x?`<div class="intro"><a href="/${route}">← ${names[route]}</a><h1>${esc(x.title)}</h1><small>${esc(x.label)}</small><p>${esc(x.body)}</p><p>${esc(x.detail)}</p>${links(x)}${certificate(x)}</div>${related.length?'<h2>Related work</h2>'+list(related):''}`:'<h1>Page unavailable</h1><a href="/">Return home</a>',x?.title)
  }
 }
 function login(message=''){

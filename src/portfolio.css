@@ -114,3 +114,6 @@ main{min-height:55vh}.wide h2{margin-top:15px}
 @container(max-width:355px){.brand span{max-width:110px;line-height:1.2}.hero h1{font-size:34px}}
 @media print{.intro h1{font-size:22pt}main{min-height:auto}.head{break-after:avoid}footer .out{color:black}}
 
+
+/* Preserve the supplied portrait and render genuine certificate previews. */
+.portrait{aspect-ratio:4/5}.portrait img{mix-blend-mode:normal;aspect-ratio:4/5;object-fit:contain}.certificate-preview{max-width:600px;margin:1.25rem 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}.certificate-preview a{display:block;text-decoration:none}.certificate-preview img{mix-blend-mode:normal;object-fit:contain;max-height:320px;background:#fff;border-radius:0}.certificate-preview span,.certificate-preview figcaption{display:block;padding:10px 14px;font-size:14px}.certificate-preview figcaption{padding-top:0;opacity:.8}
