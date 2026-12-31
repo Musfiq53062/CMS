@@ -49,13 +49,17 @@ function shell(content,title){
 }
 const summary=x=>`<small>${esc(x.label)}</small><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p>`
 const isCertificate=x=>['award','publications'].includes(x.kind)&&/^https:\/\/raw\.githubusercontent\.com\/Musfiq53062\/Portfolio\/main\/public\/assets\/certificates\/[a-z0-9-]+\.jpg$/.test(x.demo||'')
-const certificate=x=>isCertificate(x)?`<figure class="certificate-preview"><a href="${esc(x.demo)}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size certificate: ${esc(x.title)}"><img src="${esc(x.demo)}" alt="Certificate preview for ${esc(x.title)}" loading="lazy" decoding="async"><span>View certificate ↗</span></a><figcaption>Public redacted preview</figcaption></figure>`:''
+const certificate=x=>isCertificate(x)?`<figure class="certificate-preview"><a href="${esc(x.demo)}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size certificate: ${esc(x.title)}"><img src="${esc(x.demo)}" alt="Certificate preview for ${esc(x.title)}" loading="lazy" decoding="async"><span>View certificate ↗</span></a><figcaption>Full certificate</figcaption></figure>`:''
 const links=x=>external(x,x.url?.includes('github.com')?'Source code':x.url?.includes('iccit.org')?'Conference':x.kind==='data'?'Open dataset':x.url?.includes('aiub.edu')?'University record':'Source')+(!isCertificate(x)?external({url:x.demo},x.demo?.includes('github.com')?'Source code':'Visit site'):'')
 function list(items){
  return items.map((x,i)=>`<a class="row" href="${path(x)}"><span>${String(i+1).padStart(2,'0')}</span><div>${summary(x)}</div><i>↗</i></a>`).join('')||'<p>No published entries yet.</p>'
 }
 function section(k,content,more=false){
  return `<section><div class="head"><h2>${more&&k==='projects'?'Selected projects':k==='data'?'Open data':names[k]}</h2>${more?`<a href="/${k}">View all (${group(k).length}) →</a>`:''}</div>${content}</section>`
+}
+const ongoingResearch=[{"title":"Reducing Defect Escapes in Multi-View Industrial Inspection Through Visibility Prediction and Selective Processing","status":"Implementation and experimental validation in progress."},{"title":"Position-Sensitive Evidence Extraction for Long-Context Bangla Question Answering","status":"Manuscript under revision."},{"title":"Gene Expression Prediction","status":"Research in progress."}]
+function ongoingSection(){
+ return `<section id="ongoing-research"><div class="head"><h2>Ongoing Research</h2></div>${ongoingResearch.map(x=>`<article><h3>${esc(x.title)}</h3><p>${esc(x.status)}</p></article>`).join('')}</section>`
 }
 function art(i){
  let lines=''
@@ -73,14 +77,14 @@ function publicPage(){
  const stats=['publications','projects','data'].map(k=>`<a href="/${k}"><b>${String(group(k).length).padStart(2,'0')}</b> ${k==='publications'?'Conference papers':k==='data'?'Open data':names[k]} <i>↗</i></a>`).join('')
  let picks=group('projects').filter(x=>x.featured)
  if(!picks.length)picks=group('projects').slice(0,3)
- shell(hero+`<div class="stats">${stats}</div>`+section('projects',`<div class="grid">${picks.map((x,i)=>`<a class="card" href="${path(x)}">${art(i)}<div><i>↗</i>${summary(x)}</div></a>`).join('')}</div>`,true)+section('publications',list(group('publications').slice(0,3)),true)+section('data',list(group('data').slice(0,1))))
+ shell(hero+`<div class="stats">${stats}</div>`+section('projects',`<div class="grid">${picks.map((x,i)=>`<a class="card" href="${path(x)}">${art(i)}<div><i>↗</i>${summary(x)}</div></a>`).join('')}</div>`,true)+section('publications',list(group('publications').slice(0,3)),true)+ongoingSection()+section('data',list(group('data').slice(0,1))))
  }else if(route==='cv'||route==='about'){
  const cv=route==='cv'
  shell(`<div class="intro"><small>${esc(bio?.label)}</small><h1>${cv?title:esc(bio?.title)}</h1><p>${esc(bio?.body)}</p><p>${esc(bio?.detail)}</p>${cv?'<a class="pill" href="/cv.pdf" download="Md. Musfiqur Rahman - General CV.pdf">Download CV (PDF) ↓</a> <a href="/resume">Résumé builder ↗</a>':''}</div>`+
  (cv?['education','skill','publications','data','projects','experience','award']:['education','skill','experience','award']).map(k=>section(k,group(k).filter(x=>!cv||k!=='projects'||x.featured).map(x=>`<article>${summary(x)}${links(x)}${certificate(x)}</article>`).join(''))).join(''),cv?'CV':'About')
  }else if(['projects','publications','data'].includes(route)&&!id){
  const data=route==='data'
- shell(`<div class="intro"><h1>${data?'Open data':names[route]}</h1>${data?'':`<input type="search" placeholder="Search ${names[route].toLowerCase()} by title, topic or technology" aria-label="Search">`}</div><div id="results">${data?group('data').map(x=>`<article>${summary(x)}<p>${esc(x.detail)}</p>${links(x)}</article>`).join(''):list(group(route))}</div><p id="empty" hidden>No matches. Try a shorter search.</p>`,names[route])
+ shell(`<div class="intro"><h1>${data?'Open data':names[route]}</h1>${data?'':`<input type="search" placeholder="Search ${names[route].toLowerCase()} by title, topic or technology" aria-label="Search">`}</div><div id="results">${data?group('data').map(x=>`<article>${summary(x)}<p>${esc(x.detail)}</p>${links(x)}</article>`).join(''):list(group(route))}</div><p id="empty" hidden>No matches. Try a shorter search.</p>${route==='publications'?ongoingSection():''}`,names[route])
  if($('input'))$('input').oninput=ev=>{
  const q=ev.target.value.trim().toLowerCase()
  for(const el of root.querySelectorAll('.row'))el.hidden=!el.textContent.toLowerCase().includes(q)
