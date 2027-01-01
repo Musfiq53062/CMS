@@ -229,7 +229,7 @@ function publicView(){
  c.strokeStyle=i%8?'#82d8bf':'#e5fbe0';c.lineWidth=1.7;c.stroke()
  c.lineTo(900,800);c.lineTo(0,800);c.fillStyle='#103c3e';c.fill()
  }
- }else if(route==='about')layout('<section><small>About</small><h1>'+name+'</h1><p>'+(demo?'This fictional portfolio is a private sandbox for trying the CMS.':'I’m a BSc student in Computer Science and Engineering at American International University–Bangladesh. My work spans explainable machine learning, Bangla NLP and computer vision. I also build software using Python, C# and SQL and tutor students in programming and mathematics.')+'</p>'+(demo?'':'<a href="/cv.pdf" download>Download CV ↓</a>')+'</section>','About')
+ }else if(route==='about')layout('<section><small>About</small><h1>'+name+'</h1><p>'+(demo?'This fictional portfolio is a private sandbox for trying the CMS.':'I’m a BSc student in Computer Science and Engineering at American International University–Bangladesh. My work spans explainable machine learning, Bangla NLP and computer vision. I also build software using Python, C# and SQL and have experience in private home tutoring in mathematics, science and ICT.')+'</p>'+(demo?'':'<a href="/cv.pdf" download>Download CV ↓</a>')+'</section>','About')
  else if(kinds.includes(route)&&!sub)layout('<section><small>Portfolio</small><h1>'+cap(route)+'</h1>'+rows(live.filter(x=>x.kind===route))+'</section>',cap(route))
  else{
  const x=live.find(v=>v.kind===route&&v.id===sub)
@@ -316,7 +316,7 @@ async function start(){
   const master={
    honors:section('award').map(x=>[x.title,x.label,x.body].join(' · ')).join('\n'),
    skills:section('skill').filter(x=>x.title!=='Languages').map(x=>x.body).join(', '),
-   teaching:section('experience').find(x=>x.title==='Private and peer tutor')?.body,
+   teaching:section('experience').find(x=>x.title==='Private Home Tutor')?.body,
    catalog:true
   }
   const {mount}=await import('/builder/ui.js')

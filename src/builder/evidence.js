@@ -227,8 +227,8 @@ export function evidence(items=[],folioProfile={}){
     if(regex.test(folioProfile.honors||'')|| (id==='deans'&&folioProfile.honors?.includes('Dean’s List · AIUB · Recognized three times')))add(id,title,entry(kind,id==='sql'?'Certificate of accomplishment':kind==='award'?'Academic distinction':'Participation','B',id==='sql'?['software','ml','data']:all,id==='deans'?4:id==='sql'?3:2,id==='sql'?'SQL':'',[bullet],year,about))
   }
   if(folioProfile.teaching){
-    const ok=folioProfile.teaching==="I taught school mathematics, science and ICT, and helped university students practice programming, data structures, databases and algorithms."||folioProfile.teaching==='Over roughly three years of private and peer tutoring, I’ve taught school mathematics, science and ICT, and helped university students work through programming, data structures, databases and algorithms.'
-    add('teaching','Private and academic peer tutor',entry('teaching',ok?'Part-time · Approximately three years':'Needs review',ok?'B':'C',all,3,ok?'Teaching|Data structures|Algorithms|Databases':'',ok?['Tutored school students in mathematics, science and ICT and guided university peers through programming, data structures, algorithms and databases.']:[],'',about))
+    const ok=folioProfile.teaching==='I provided private home tutoring in mathematics, science and ICT to school, SSC and HSC students.'||folioProfile.teaching==='From October 2022 to November 2024, I provided part-time private home tutoring in school mathematics, science and ICT.'
+    add('teaching','Private Home Tutor',entry('teaching',ok?'Part-time · October 2022 – November 2024':'Needs review',ok?'B':'C',all,3,ok?'Teaching':'',ok?['Provided private home tutoring in mathematics, science and ICT to school, SSC and HSC students.']:[],'',about))
   }
   const skills=(folioProfile.skills||'').split(',').map(s=>s.trim())
   for(const skill of skills.filter(Boolean)){

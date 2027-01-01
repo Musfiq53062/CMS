@@ -13,7 +13,7 @@ create unique index folio_one_owner on folio_private.owners ((true));
 insert into public.folio_profile values (1,
 'I study machine learning at AIUB in Dhaka. My research asks how electricity supply constraints affect outages across Bangladesh. I also build software with C# and SQL.',
 'I’m a Computer Science and Engineering undergraduate at American International University–Bangladesh. My work combines explainable machine learning, Bangla language processing and computer vision. I’m interested in research and software engineering internships.',
-'Over roughly three years of private and peer tutoring, I’ve taught school mathematics, science and ICT, and helped university students work through programming, data structures, databases and algorithms.',
+'From October 2022 to November 2024, I provided part-time private home tutoring in school mathematics, science and ICT.',
 'Dean’s List honors at AIUB
 General-grade scholarships at the PSC, JSC, SSC and HSC levels
 PawSight selected for the second round of AIUB IRPC 2026, among 30 teams from 156 submissions
